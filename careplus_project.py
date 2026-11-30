@@ -37,6 +37,8 @@ import csv, os
 # TODO 3: Print the sorted list of files in the data folder.
 # In class (by hand): copy data/ to a backup folder and make it read-only; open bills.csv in Excel:
 # sort, filter, SUM(amount), pivot payment_mode. Look for the 4 problems by eye.
+
+
 with open("Data/bills.csv") as f1:
     bills_data = csv.reader(f1)
     bills_data = list(bills_data)[1:]
@@ -83,3 +85,22 @@ with open("Data/bills.csv") as f1:
 
 # TODO 10: Read data/bills.csv with csv.DictReader. Declare raw_total (all rows) and python_total (each bill_id counted once).
 # Expected: Raw total 85345 | PYTHON TOTAL 83825
+import csv
+
+raw_total = 0
+python_total = 0
+seen_ids = set()
+
+with open("data/bills.csv", mode="r", encoding="utf-8") as file:
+    reader = csv.DictReader(file)
+    for row in reader:
+        amount = int(row["amount"])
+        bill_id = row["bill_id"]
+        
+        raw_total += amount
+        
+        if bill_id not in seen_ids:
+            seen_ids.add(bill_id)
+            python_total += amount
+
+print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
