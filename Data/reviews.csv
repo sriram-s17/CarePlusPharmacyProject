@@ -1,0 +1,31 @@
+review_id,customer_id,rating,review_text
+1,C011,1,Delivery was promised but never came.
+2,C068,2,The medicine I wanted was out of stock again.
+3,C056,2,Stock is always short for vitamins.
+4,C003,2,Long queue at the billing counter in the evening.
+5,C015,4,"Friendly staff, always helpful."
+6,C016,5,Staff are polite and quick. Call me on 0000825034.
+7,C117,2,Prices are a bit high for vitamins.
+8,C017,2,The medicine I wanted was out of stock again.
+9,C074,5,Good discounts with the CarePlus card.
+10,C002,2,The bill amount was different from the shelf price.
+11,C076,1,Waited 25 minutes for my bill. Call me on 0000592580.
+12,C052,3,Some items are costlier than the nearby shop.
+13,C094,2,Stock is always short for vitamins.
+14,C064,5,Good discounts with the CarePlus card.
+15,C116,1,Delivery was promised but never came.
+16,C030,2,Long queue at the billing counter in the evening.
+17,C050,5,Good discounts with the CarePlus card. Call me on 0000629774.
+18,C109,5,Staff are polite and quick.
+19,C022,3,Some items are costlier than the nearby shop.
+20,C011,2,"No home delivery, difficult for my parents."
+21,C117,2,"No home delivery, difficult for my parents."
+22,C002,5,Clean shop and well organised shelves.
+23,C047,1,"Cough syrup was out of stock, I went to another shop."
+24,C090,2,Long queue at the billing counter in the evening.
+25,C080,2,"No home delivery, difficult for my parents."
+26,C028,2,Stock is always short for vitamins.
+27,C059,5,Clean shop and well organised shelves.
+28,C004,5,The pharmacist explains everything clearly. Call me on 0000465785.
+29,C060,1,Waited 25 minutes for my bill.
+30,C115,4,"Friendly staff, always helpful."

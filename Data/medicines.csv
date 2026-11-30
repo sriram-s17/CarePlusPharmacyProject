@@ -1,0 +1,9 @@
+medicine_id,medicine_name,category,unit_price
+M01,Pain Relief Tablets,Pain and Fever,45
+M02,Fever Syrup,Pain and Fever,85
+M03,Cough Syrup,Cold and Cough,120
+M04,Cold and Flu Tablets,Cold and Cough,90
+M05,Vitamin C Tablets,Vitamins,150
+M06,Multivitamin Capsules,Vitamins,320
+M07,Antacid Syrup,Digestive Care,140
+M08,Antiseptic Cream,First Aid,110
