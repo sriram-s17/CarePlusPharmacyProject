@@ -20,6 +20,7 @@ CarePlus_Agenda.txt is your day-by-day brief: what each day is about and the nam
 import csv, os, sqlite3
 import pandas as pd
 import matplotlib
+from nltk .model_selection import train_test_split
 
 # TODO 2: Setup - make the program run from the folder of this file, create the folders clean, charts and output,
 #         and delete old careplus_raw.db / careplus.db files so every run starts fresh.
