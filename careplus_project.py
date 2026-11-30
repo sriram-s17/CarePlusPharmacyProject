@@ -40,7 +40,10 @@ from nltk .model_selection import train_test_split
 # TODO 3: Print the sorted list of files in the data folder.
 # In class (by hand): copy data/ to a backup folder and make it read-only; open bills.csv in Excel:
 # sort, filter, SUM(amount), pivot payment_mode. Look for the 4 problems by eye.
-
+with open ('data/bills.csv', 'r') as file:
+    reader = csv.reader(file)
+    for row in reader:
+        print(row)
 
 
 # %%
