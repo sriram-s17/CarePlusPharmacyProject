@@ -17,10 +17,7 @@ CarePlus_Agenda.txt is your day-by-day brief: what each day is about and the nam
 #   charts           : matplotlib with the "Agg" backend, matplotlib.pyplot (as plt)
 #   machine learning : KMeans, LinearRegression, DecisionTreeClassifier, RandomForestClassifier, StandardScaler,
 #                      train_test_split, accuracy_score, confusion_matrix, mean_absolute_error, r2_score
-import csv, os, sqlite3
-import pandas as pd
-import matplotlib
-from nltk .model_selection import train_test_split
+import csv, os
 
 # TODO 2: Setup - make the program run from the folder of this file, create the folders clean, charts and output,
 #         and delete old careplus_raw.db / careplus.db files so every run starts fresh.
@@ -40,6 +37,12 @@ from nltk .model_selection import train_test_split
 # TODO 3: Print the sorted list of files in the data folder.
 # In class (by hand): copy data/ to a backup folder and make it read-only; open bills.csv in Excel:
 # sort, filter, SUM(amount), pivot payment_mode. Look for the 4 problems by eye.
+with open("Data/bills.csv") as f1:
+    bills_data = csv.reader(f1)
+    bills_data = list(bills_data)[1:]
+    
+    print(len(bills_data))
+
 
 
 

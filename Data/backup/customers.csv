@@ -1,0 +1,121 @@
+customer_id,name,phone,age,area,is_member
+C001,Suresh Gupta,0000703475,60,Tambaram,Yes
+C002,Rohan Reddy,0000297136,78,Tambaram,No
+C003,Aarav Das,0000029538,18,Mylapore,No
+C004,Anita Das,0000465785,44,Tambaram,No
+C005,Pooja Das,0000884216,45,Mylapore,No
+C006,Anita Singh,0000078114,38,Mylapore,No
+C007,Neha Sharma,0000072991,50,Adyar,No
+C008,Meera Iyer,0000837886,34,T Nagar,No
+C009,Lakshmi Patel,0000098141,37,Mylapore,No
+C010,Lakshmi Reddy,0000340009,,Velachery,No
+C011,Vikram Gupta,0000533557,47,T Nagar,No
+C012,Isha Iyer,0000143260,38,Adyar,Yes
+C013,Rahul Rao,0000423135,31,Anna Nagar,No
+C014,Lakshmi Singh,0000262695,28,T Nagar,No
+C015,Ravi Menon,0000035397,24,Anna Nagar,No
+C016,Manoj Singh,0000825034,64,Anna Nagar,No
+C017,Diya Nair,0000564994,,Velachery,No
+C018,Ravi Rao,0000415413,38,T Nagar,No
+C019,Pooja Patel,0000066446,34,Mylapore,No
+C020,Aarav Patel,0000016122,45,Tambaram,No
+C021,Kavya Menon,0000400589,19,Tambaram,Yes
+C022,Neha Singh,0000008938,18,Velachery,No
+C023,Manoj Nair,0000684690,44,Mylapore,Yes
+C024,Vikram Das,0000865404,48,Anna Nagar,Yes
+C025,Meera Nair,0000734718,70,Velachery,No
+C026,Diya Reddy,0000832318,50,Adyar,No
+C027,Meera Reddy,0000626148,58,Mylapore,No
+C028,Lakshmi Rao,0000266981,55,Tambaram,No
+C029,Manoj Das,0000887333,31,Tambaram,No
+C030,Karan Singh,0000556731,28,T Nagar,Yes
+C031,Anita Reddy,0000890695,28,T Nagar,No
+C032,Tara Reddy,0000322072,,Tambaram,Yes
+C033,Tara Gupta,0000065857,49,T Nagar,Yes
+C034,Vikram Menon,0000591204,36,Velachery,No
+C035,Ravi Singh,0000904749,55,Anna Nagar,No
+C036,Vikram Iyer,0000289448,39,Adyar,Yes
+C037,Lakshmi Gupta,0000248709,39,Adyar,No
+C038,Pooja Sharma,0000663332,,Mylapore,Yes
+C039,Ravi Patel,0000857430,52,Mylapore,Yes
+C040,Suresh Singh,0000375390,34,Velachery,Yes
+C041,Sneha Sharma,0000914309,53,Adyar,No
+C042,Isha Nair,0000376974,50,T Nagar,No
+C043,Tara Iyer,0000545181,18,T Nagar,No
+C044,Dev Patel,0000741722,66,Adyar,No
+C045,Anita Patel,0000171878,24,Adyar,No
+C046,Ravi Reddy,0000016900,38,Anna Nagar,No
+C047,Sneha Das,0000999793,49,Velachery,No
+C048,Karan Rao,0000882684,34,Mylapore,No
+C049,Neha Nair,0000766287,23,T Nagar,No
+C050,Ravi Iyer,0000629774,,Velachery,No
+C051,Sneha Patel,0000490502,77,Mylapore,No
+C052,Neha Patel,0000882231,30,Tambaram,Yes
+C053,Sneha Reddy,0000294601,18,Tambaram,Yes
+C054,Rohan Rao,0000784546,,Mylapore,No
+C055,Rahul Gupta,0000809628,40,Velachery,No
+C056,Tara Sharma,0000168201,40,Adyar,Yes
+C057,Arjun Menon,0000455195,59,Mylapore,Yes
+C058,Pooja Iyer,0000229017,34,Adyar,No
+C059,Kavya Reddy,0000754322,18,Mylapore,No
+C060,Meera Patel,0000011001,39,T Nagar,Yes
+C061,Neha Gupta,0000958561,42,Tambaram,Yes
+C062,Anita Menon,0000304049,32,Tambaram,No
+C063,Karan Patel,0000453335,49,Adyar,Yes
+C064,Karan Gupta,0000102134,38,T Nagar,No
+C065,Suresh Iyer,0000120195,50,Tambaram,No
+C066,Tara Patel,0000437733,23,Velachery,No
+C067,Dev Das,0000629061,48,Mylapore,No
+C068,Suresh Reddy,0000311806,32,Anna Nagar,No
+C069,Lakshmi Sharma,0000824779,51,Tambaram,Yes
+C070,Manoj Sharma,0000075767,18,Tambaram,No
+C071,Anita Gupta,0000127969,36,Mylapore,No
+C072,Meera Singh,0000343930,53,Adyar,No
+C073,Karan Iyer,0000604834,53,Anna Nagar,No
+C074,Kavya Patel,0000051467,38,Adyar,No
+C075,Suresh Nair,0000887101,,Tambaram,No
+C076,Rahul Reddy,0000592580,37,Anna Nagar,No
+C077,Vikram Reddy,0000101503,22,Mylapore,No
+C078,Isha Gupta,0000238799,29,T Nagar,Yes
+C079,Neha Rao,0000252393,30,Velachery,No
+C080,Pooja Gupta,0000960162,35,Mylapore,Yes
+C081,Suresh Sharma,0000197685,78,Velachery,Yes
+C082,Anita Iyer,0000318404,55,Adyar,Yes
+C083,Rahul Nair,0000539347,45,Velachery,No
+C084,Diya Menon,0000856421,28,Velachery,Yes
+C085,Kavya Nair,0000949427,50,T Nagar,Yes
+C086,Vikram Nair,0000088657,56,Tambaram,No
+C087,Sneha Menon,0000385887,51,Tambaram,No
+C088,Arjun Sharma,0000279080,24,Adyar,No
+C089,Manoj Reddy,0000879318,28,Anna Nagar,Yes
+C090,Rohan Das,0000194675,31,Tambaram,No
+C091,Sneha Gupta,0000021542,40,Velachery,No
+C092,Rohan Gupta,0000600656,36,Adyar,No
+C093,Ravi Sharma,0000800304,42,Anna Nagar,No
+C094,Aarav Menon,0000381546,46,Anna Nagar,No
+C095,Neha Reddy,0000247970,62,Velachery,Yes
+C096,Aarav Sharma,0000621660,18,Adyar,Yes
+C097,Isha Reddy,0000891387,47,T Nagar,Yes
+C098,Vikram Patel,0000307145,44,Anna Nagar,No
+C099,Tara Menon,0000137325,63,Adyar,No
+C100,Arjun Das,0000689992,35,Mylapore,No
+C101,Meera Rao,0000344134,25,Anna Nagar,No
+C102,Isha Das,0000929514,27,T Nagar,No
+C103,Rohan Singh,0000454951,53,Velachery,No
+C104,Rohan Menon,0000305710,48,Adyar,No
+C105,Rohan Patel,0000175288,39,Anna Nagar,No
+C106,Kavya Sharma,0000219211,18,Adyar,No
+C107,Rahul Singh,0000935230,,Anna Nagar,Yes
+C108,Arjun Nair,0000716175,30,Adyar,No
+C109,Isha Patel,0000630195,,Adyar,Yes
+C110,Aarav Reddy,0000568007,24,Tambaram,No
+C111,Pooja Reddy,0000736319,26,Adyar,No
+C112,Pooja Singh,0000606653,42,Adyar,No
+C113,Kavya Iyer,0000132366,53,Anna Nagar,No
+C114,Ravi Nair,0000592863,38,Adyar,No
+C115,Sneha Iyer,0000958586,58,Adyar,No
+C116,Dev Reddy,0000872363,65,Velachery,Yes
+C117,Kavya Singh,0000471484,24,Tambaram,Yes
+C118,Suresh Patel,0000611982,28,Tambaram,No
+C119,Arjun Reddy,0000878595,,T Nagar,Yes
+C120,Karan Reddy,0000417088,32,Mylapore,No
