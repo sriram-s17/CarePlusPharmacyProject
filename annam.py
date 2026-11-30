@@ -1,10 +1,10 @@
-## toto 3
+## todo 3
 import os
 
 files = sorted(os.listdir("data"))
 
 print(files)
-## toto 5
+## todo 5
 bill_totals = [150, 360, 800]
 
 for amount in bill_totals:
@@ -15,7 +15,7 @@ for amount in bill_totals:
     else:
         print("Large bill")
 
-## toto 7
+## todo 7
 # List of tuples
 cart = [
     ("Pain Relief Tablets", 45, 2),
