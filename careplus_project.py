@@ -17,7 +17,40 @@ CarePlus_Agenda.txt is your day-by-day brief: what each day is about and the nam
 #   charts           : matplotlib with the "Agg" backend, matplotlib.pyplot (as plt)
 #   machine learning : KMeans, LinearRegression, DecisionTreeClassifier, RandomForestClassifier, StandardScaler,
 #                      train_test_split, accuracy_score, confusion_matrix, mean_absolute_error, r2_score
-import csv, os
+
+# Standard library
+import csv
+import os
+import sqlite3
+
+# Data manipulation
+import pandas as pd
+
+# Data visualization
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt # Save charts as image files instead of opening windows
+
+
+# Machine learning - Models
+from sklearn.cluster import KMeans
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+# Machine learning - Preprocessing
+from sklearn.preprocessing import StandardScaler
+
+# Machine learning - Data splitting
+from sklearn.model_selection import train_test_split
+
+# Machine learning - Evaluation metrics
+from sklearn.metrics import (
+    r2_score,
+    mean_absolute_error,
+    accuracy_score,
+    confusion_matrix
+)
 
 # TODO 2: Setup - make the program run from the folder of this file, create the folders clean, charts and output,
 #         and delete old careplus_raw.db / careplus.db files so every run starts fresh.
@@ -37,12 +70,6 @@ import csv, os
 # TODO 3: Print the sorted list of files in the data folder.
 # In class (by hand): copy data/ to a backup folder and make it read-only; open bills.csv in Excel:
 # sort, filter, SUM(amount), pivot payment_mode. Look for the 4 problems by eye.
-with open("Data/bills.csv") as f1:
-    bills_data = csv.reader(f1)
-    bills_data = list(bills_data)[1:]
-    
-    print(len(bills_data))
-
 
 
 

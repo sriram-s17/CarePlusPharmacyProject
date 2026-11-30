@@ -1,0 +1,87 @@
+TODO 1 - the imports
+  Put everything you need for the whole week in one place at the top: the csv, os and sqlite3
+  modules, pandas, matplotlib (tell it to save charts as picture files instead of opening windows)
+  and the scikit-learn pieces for the four models and their scoring. If you are unsure, come back
+  and add to this list as you go. Think pandas as pd and matplotlib's pyplot as plt, with
+  matplotlib told to save pictures before pyplot loads. From scikit-learn you will want the
+  train/test splitter, linear regression, the decision tree and random forest classifiers,
+  K-Means, the scaler, and the scoring helpers for r2, average error, accuracy and the confusion
+  matrix. Keep this list in one tidy block near the top so anyone reading the file can see the
+  whole toolkit at a glance.
+
+TODO 2 - setup
+  Make sure the program always runs from the folder it lives in, create the folders it will write
+  into (clean, charts and output) and remove any old careplus database files so each run starts
+  fresh. Think about what should happen if the folders already exist. The three folders are clean,
+  charts and output. Two old database files may be lying around from earlier runs: the final one
+  (careplus.db) and the Day 2 raw one, which we will call careplus_raw.db. Use something like
+  os.path.dirname(__file__) plus os.chdir() so the script behaves the same whether you run it from
+  VS Code, the terminal, or a different folder; check with os.path.exists() before creating each
+  folder.
+
+TODO 3 - what did we receive?
+  Show the names of the files in the data folder, in alphabetical order. If all is well you will
+  see four names: bills, customers, medicines and reviews, each ending in .csv. os.listdir() plus
+  sorted() is enough; this also doubles as a sanity check that the folder path from TODO 2 is
+  correct.
+
+TODO 4 - a bill in variables
+  Describe one bill with a few variables: venue, unit_price, quantity, is_member, name and a
+  subtotal. Print one friendly sentence about it, and also show what type the subtotal is. Imagine
+  Arjun, a CarePlus Card member, buying 2 packs of Vitamin C Tablets at CarePlus for 150 rupees a
+  pack. Your sentence could read something like 'Arjun buys Vitamin C Tablets: 2 packs = Rs 300'.
+  The subtotal is a whole number, so its type should say int; nudge the price to something like
+  149.5 and you will see it flip to float. An f-string makes the message easy to write.
+
+TODO 5 - small, medium or large?
+  Take a short list of bill totals and say which size each one is, using the limits written in
+  the TODO. Try it on three totals: 150, 360 and 800. Anything under 200 is a small bill, 200 up
+  to just below 500 is a medium bill, and 500 or more is a large bill, so you should get small,
+  medium, large. Write this with an if / elif / else chain inside a loop; the point is comparing a
+  number against the given limits, not memorizing a formula.
+
+TODO 6 - when does the stock run out?
+  Vitamin C packs get sold every week. Use a loop to count how many weeks pass before the stock
+  drops to the re-order level. The variables are packs and weeks. Picture 40 packs on the shelf,
+  4 packs sold every week, and a re-order alert when 6 or fewer are left. Keep counting weeks
+  while the stock is still above 6; you should land on 9 weeks. A while loop with a running packs
+  count and a weeks counter is the simplest shape; stop as soon as packs is at or below the
+  re-order level.
+
+TODO 7 - lists, tuples, dictionaries and sets
+  Build a small cart (cart) of bills, a price list (prices), a set of categories (categories) and
+  a short list of the expensive medicines (expensive). Print a few things from each so you see how
+  they behave. Make the cart two items, each one a tuple of the medicine name, its price and the
+  number of packs: Pain Relief Tablets at 45 rupees x 2 packs and Vitamin C Tablets at 150 rupees
+  x 1 pack. Put the same two prices in the prices dictionary. Build categories from three words
+  where one repeats (Pain and Fever, Vitamins, Pain and Fever) so you can watch the set quietly
+  drop the repeat. expensive holds the medicines priced above 100 rupees a pack, built with a list
+  comprehension. Print how many items are in the cart, the price of Vitamin C Tablets, the sorted
+  categories and the expensive list.
+
+TODO 8 - a function that prices a bill: calculate_bill
+  It takes the unit price, the quantity and whether the customer holds a CarePlus Card (the card
+  is optional, so the default is "no"). It works out what the customer pays and gives it back.
+  Card holders get a small discount and the answer should be a whole number of rupees. Try it for
+  a card holder and for a guest. Card holders get 10% off. As a quick check, 2 packs at 150
+  should cost a card holder 270 and a guest 300. Think about where the discount is applied --
+  before or after rounding -- since that changes the final rupee amount by a little. Apply the
+  discount to the whole total first, then round.
+
+TODO 9 - when the file is missing
+  Try to open a bills file that does not exist, and make sure your program survives it with a
+  friendly message instead of crashing. Ask for a file such as bills_2024.csv that is not in the
+  data folder, and print something friendly like 'bills_2024.csv does not exist - the program did
+  not crash'. The program must keep running afterwards. Wrap the file open in a try/except around
+  FileNotFoundError specifically, rather than a bare except, so you don't hide other bugs.
+
+TODO 10 - the first total
+  Read the bills file row by row and add up the amounts. Keep two numbers: raw_total (everything
+  as written) and python_total (a bill counted only once, however many times it appears). Hint:
+  you need a way to remember which bill_ids you have already counted. Compare the two numbers and
+  ask yourself what the difference means. Use the bills file in the data folder and look only at
+  bill_id and amount. The amount comes in as text, so convert it before adding. raw_total takes
+  every row; python_total skips a bill_id it has already seen. raw_total should come out the
+  bigger of the two (85345 against 83825, a gap of 1520). A Python set is the natural way to
+  remember bill_ids you've already counted; the gap between raw_total and python_total is exactly
+  the problem you'll chase on Day 2.
