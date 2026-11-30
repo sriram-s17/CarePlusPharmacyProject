@@ -17,7 +17,7 @@ CarePlus_Agenda.txt is your day-by-day brief: what each day is about and the nam
 #   charts           : matplotlib with the "Agg" backend, matplotlib.pyplot (as plt)
 #   machine learning : KMeans, LinearRegression, DecisionTreeClassifier, RandomForestClassifier, StandardScaler,
 #                      train_test_split, accuracy_score, confusion_matrix, mean_absolute_error, r2_score
-
+import csv, os, sqlite3
 
 
 # TODO 2: Setup - make the program run from the folder of this file, create the folders clean, charts and output,
