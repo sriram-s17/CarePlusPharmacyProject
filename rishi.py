@@ -1,3 +1,4 @@
+#doto 6
 packs = 40
 weeks = 0
 
