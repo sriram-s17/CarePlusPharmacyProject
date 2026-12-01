@@ -230,8 +230,28 @@ print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
 # ======================================================================
 
 # TODO 11:
-
 def mask_phone_number(phoneno):
     return "XXXXXX"+ phoneno.strip()[-4:-1]
 
 print("Masked number:", mask_phone_number("0000557549"))
+
+
+# TODO 12:
+raw_db = "careplus_raw.db"
+connection = sqlite3.connect(raw_db)
+
+connection.execute("""CREATE TABLE medicines IF NOT EXISTS (
+    medicine_id INT PRIMARY KEY,
+    medicine_name VARCHAR(100) NOT NULL,
+    category VARCHAR(100),
+    unit_price DECIMAL(20, 2) CHECK unit_price > 0
+);
+CREATE TABLE customers IF NOT EXISTS (
+    customer_id PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(15),
+    age,
+    area,
+    is_member
+);
+""")
