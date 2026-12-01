@@ -28,8 +28,8 @@ import pandas as pd
 
 # Data visualization
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt # Save charts as image files instead of opening windows
+matplotlib.use("Agg") # Save charts as image files instead of opening windows
+import matplotlib.pyplot as plt 
 
 
 # Machine learning - Models
@@ -155,7 +155,8 @@ prices = {
 # Set
 categories = {
     "Pain and Fever",
-    "Vitamins"
+    "Vitamins",
+    "Pain and Fever"
 }
 
 # List comprehension
@@ -195,7 +196,7 @@ print("Guest Bill:", guest_bill)
 # TODO 9: Open data/bills_2024.csv (it does not exist) inside try / except so the program does not crash.
 
 try:
-    with open("Data/bills.csv", "r") as file:
+    with open("Data/bills_2024.csv", "r") as file:
         print(file.read())
 
 except FileNotFoundError:
@@ -212,7 +213,7 @@ seen_ids = set()
 with open("data/bills.csv", mode="r", encoding="utf-8") as file:
     reader = csv.DictReader(file)
     for row in reader:
-        amount = int(row["amount"])
+        amount = float(row["amount"])
         bill_id = row["bill_id"]
         
         raw_total += amount
@@ -222,4 +223,3 @@ with open("data/bills.csv", mode="r", encoding="utf-8") as file:
             python_total += amount
 
 print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
-

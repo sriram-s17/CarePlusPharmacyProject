@@ -1,0 +1,72 @@
+TODO 11 - hide the phone numbers: mask_phone
+  Customer phone numbers are private, so write a function that takes a phone number and gives back
+  a hidden version of it, with six X characters followed by only the last 4 digits. You will use
+  it again on Day 3 when the data is cleaned. Try it on the phone number 0000557549; you should get
+  XXXXXX7549. The phone number is a piece of text, not a number, because it starts with zeros that
+  would disappear if it were stored as a number. Slicing the last 4 characters of a string and
+  joining them to six X characters is all you need. Print one example so you can see the result.
+
+TODO 12 - build the database: raw_db
+  Create a database file called careplus_raw.db for the raw data and make the four tables
+  (medicines, customers, bills and reviews) with exactly the columns of the CSV files. Add rules
+  where you can: in medicines, medicine_id is the PRIMARY KEY, medicine_name must not be empty and
+  unit_price must be above 0. In customers, customer_id is the PRIMARY KEY and name must not be
+  empty. In bills, bill_date must not be empty, customer_id and medicine_id point to the customers
+  and medicines tables (FOREIGN KEY) and amount must be above 0. In reviews, review_id is the
+  PRIMARY KEY. One thing to think about: bill_id is NOT a primary key in this RAW table, because
+  the owner's notebook allowed the same bill to be written twice; that is problem 2, and a primary
+  key would refuse the repeated rows and hide it. Then load each CSV file from the data folder
+  into its table, keeping phone as text so the leading zeros survive. With pandas, read each file
+  with read_csv (phone as text) and send it to the table with to_sql, using if_exists="append" so
+  the rules you created stay in place, and index=False so no extra column is added. When you are
+  done the tables should hold 8 medicines, 120 customers, 406 bills and 30 reviews.
+
+TODO 13 - a little helper to run queries: q
+  You will run many queries today, so write a function called q that takes a title, the SQL text
+  and (optionally) which database to use; if no database is given it should use raw_db. It prints
+  the title and the first 10 rows of the result, and also gives the full result back so you can
+  use it later. pandas has a read_sql function that runs a query and returns a table, and to_string
+  with index=False prints it neatly without the row numbers. Remember that raw_db must be created
+  (TODO 12) before the line that defines q, because the default database is read at that moment.
+
+TODO 14 - look at the data
+  Ask the database two simple questions. First: which bills have a suspicious quantity? Show the
+  bill_id, bill_date, quantity and amount for bills with a quantity above 5, the biggest quantity
+  first, and only 5 rows. You should find 3 bills, each with a quantity of 30, which is a typing
+  error (3 packs typed as 30). WHERE filters the rows, ORDER BY quantity DESC sorts them from the
+  biggest, and LIMIT 5 keeps only the top few. Second: how many customers have no age? Count the
+  customers where age is missing; the answer should be 10. In SQL a missing value is checked with
+  IS NULL, never with = NULL.
+
+TODO 15 - the totals
+  First: how many bills are there, what is the total revenue and what is the average bill? Name
+  the answer columns bills, revenue and average. You should see 406 bills and a revenue of 85345,
+  which is the notebook total with the repeated bills still inside. COUNT, SUM and AVG are the
+  functions you need. Second: how many bills are there for each payment mode? Group the bills by
+  payment_mode and count them, then read the answer carefully. A pharmacy accepts only three ways
+  to pay, GPay, Card and Cash, but you should see 9 different spellings, because SQL treats Cash
+  and cash as two different groups. That is problem 4. GROUP BY is the clause that makes one
+  row per payment mode.
+
+TODO 16 - connect two tables
+  Which category earns the most? The category is not in the bills table, so you have to connect
+  two tables: join bills with medicines using medicine_id, add up the amount for each category and
+  show the best category first. Give the tables short names (for example b for bills and m for
+  medicines) to keep the query readable. JOIN ... ON matches each bill to its medicine, GROUP BY
+  category makes one row per category, SUM(amount) adds up the revenue and ORDER BY revenue DESC
+  puts the biggest first. You should see 5 categories with Vitamins on top (36600), then Cold and
+  Cough (27270), Pain and Fever (12085), Digestive Care (6860) and First Aid (2530). These numbers
+  are still raw, so they include the repeated bills; they will change a little after cleaning.
+
+TODO 17 - the repeat detective
+  Find the bill ids that appear more than once. Group the bills by bill_id, count the copies and
+  keep only the groups with more than one copy. You should find 6 bill ids, each with 2 copies.
+  Remember the difference: WHERE filters single rows before grouping, while HAVING filters the
+  groups after they are counted, so a condition on a count belongs in HAVING. These 6 repeated
+  bills are exactly why the notebook total is too high. Problem 3 (the quantity typo) was found in
+  TODO 14 and problem 4 (the payment spellings) in TODO 15.
+
+Done for today when: you have found all four problems, and can tell your trainer which query
+showed you each one and how many rows are affected (10 missing ages, 6 repeated bill ids, 3
+quantity typos, 9 payment spellings). Write them in your problem log: the problem, the rows found
+and the query you used. Do not fix anything yet; fixing starts on Day 3.
