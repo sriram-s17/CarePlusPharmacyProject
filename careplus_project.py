@@ -224,14 +224,3 @@ with open("data/bills.csv") as file:
 
 print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
 
-
-# ======================================================================
-# DAY 2
-# ======================================================================
-
-# TODO 11:
-
-def mask_phone_number(phoneno):
-    return "XXXXXX"+ phoneno.strip()[-4:-1]
-
-print("Masked number:", mask_phone_number("0000557549"))
