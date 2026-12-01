@@ -210,7 +210,7 @@ raw_total = 0
 python_total = 0
 seen_ids = set()
 
-with open("data/bills.csv", mode="r", encoding="utf-8") as file:
+with open("data/bills.csv") as file:
     reader = csv.DictReader(file)
     for row in reader:
         amount = float(row["amount"])
