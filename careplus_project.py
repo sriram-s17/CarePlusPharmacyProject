@@ -223,3 +223,4 @@ with open("data/bills.csv") as file:
             python_total += amount
 
 print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
+
