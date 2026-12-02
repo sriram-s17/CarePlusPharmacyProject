@@ -63,6 +63,7 @@ def q(title, sql, db=raw_db):
 
     return result
     q("All Medicines", "SELECT * FROM medicines")
+
 ##Todo 14:
 q("Suspicious Quantity",
   """
@@ -72,14 +73,15 @@ q("Suspicious Quantity",
   ORDER BY quantity DESC
   LIMIT 5
   """)
-  q("Customers with Missing Age",
+  
+q("Customers with Missing Age",
   """
   SELECT COUNT(*) AS missing_age
   FROM customers
   WHERE age IS NULL
   """)
   ##Todo 15:
-  q("Total Bills, Revenue and Average",
+q("Total Bills, Revenue and Average",
   """
   SELECT
       COUNT(*) AS bills,
@@ -87,7 +89,7 @@ q("Suspicious Quantity",
       AVG(amount) AS average
   FROM bills
   """)
-  q("Bills by Payment Mode",
+q("Bills by Payment Mode",
   """
   SELECT
       payment_mode,
@@ -97,7 +99,7 @@ q("Suspicious Quantity",
   ORDER BY payment_mode
   """)
   ##Todo 16:
-  q("Revenue by Medicine Category",
+q("Revenue by Medicine Category",
   """
   SELECT
       m.category,
@@ -108,8 +110,8 @@ q("Suspicious Quantity",
   GROUP BY m.category
   ORDER BY revenue DESC
   """)
-  ##Todo 17:
-  q("Repeated Bill IDs",
+##Todo 17:
+q("Repeated Bill IDs",
   """
   SELECT
       bill_id,

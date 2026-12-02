@@ -236,26 +236,6 @@ print("Masked number:", mask_phone_number("0000557549"))
 
 
 # TODO 12:
-raw_db = "careplus_raw.db"
-connection = sqlite3.connect(raw_db)
-
-connection.execute("""CREATE TABLE medicines IF NOT EXISTS (
-    medicine_id INT PRIMARY KEY,
-    medicine_name VARCHAR(100) NOT NULL,
-    category VARCHAR(100),
-    unit_price DECIMAL(20, 2) CHECK unit_price > 0
-);
-CREATE TABLE customers IF NOT EXISTS (
-    customer_id PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    phone VARCHAR(15),
-    age,
-    area,
-    is_member
-);
-""")
-
-# Connect to careplus_raw.db and enable foreign keys
 conn_raw = sqlite3.connect("careplus_raw.db")
 conn_raw.execute("PRAGMA foreign_keys = ON;")
 
@@ -323,22 +303,23 @@ def q(title, sql, db=conn_raw):
     print(result.head(10).to_string(index=False))
     return result
 
-customers = q("Customer Details", "SELECT * FROM customers")
-medicines = q("Medicine Details", "SELECT * FROM medicines")
-
-
 # TODO 14:
 suspicious_bills = q("Suspicious quantity bills:", """
-SELECT bill_id, bill_date, quantity, amount
-FROM bills
-WHERE quantity > 5
-ORDER BY quantity DESC
-LIMIT 5;
-""", conn_raw)
+    SELECT bill_id, bill_date, quantity, amount
+    FROM bills
+    WHERE quantity > 5
+    ORDER BY quantity DESC
+    LIMIT 5;
+""")
 
+missing_ages_df = q("Customers with Missing Age","""
+  SELECT COUNT(*) AS missing_age
+  FROM customers
+  WHERE age IS NULL
+""")
 
 # TODO 15:
-totals_df = q("Summary of bills:","""
+bills_summary_df = q("Summary of bills:","""
     SELECT 
         COUNT(*) AS bills,
         SUM(amount) AS revenue,
@@ -369,5 +350,17 @@ category_df = q(
     ORDER BY revenue DESC
     """
 )
+
+# TODO 17:
+q("Repeated Bill IDs",
+  """
+  SELECT
+      bill_id,
+      COUNT(*) AS copies
+  FROM bills
+  GROUP BY bill_id
+  HAVING COUNT(*) > 1
+  ORDER BY bill_id
+  """)
 
 conn_raw.close()
