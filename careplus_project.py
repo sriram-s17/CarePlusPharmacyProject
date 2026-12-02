@@ -327,4 +327,47 @@ customers = q("Customer Details", "SELECT * FROM customers")
 medicines = q("Medicine Details", "SELECT * FROM medicines")
 
 
+# TODO 14:
+suspicious_bills = q("Suspicious quantity bills:", """
+SELECT bill_id, bill_date, quantity, amount
+FROM bills
+WHERE quantity > 5
+ORDER BY quantity DESC
+LIMIT 5;
+""", conn_raw)
+
+
+# TODO 15:
+totals_df = q("Summary of bills:","""
+    SELECT 
+        COUNT(*) AS bills,
+        SUM(amount) AS revenue,
+        ROUND(AVG(amount), 2) AS average
+    FROM bills;
+""")
+
+payment_df = q("Bills count by payment_mode","""
+    SELECT 
+        payment_mode,
+        COUNT(*) AS bills
+    FROM bills
+    GROUP BY payment_mode
+    ORDER BY bills DESC;
+""")
+
+# TODO 16:
+category_df = q(
+    "Category-wise revenue",
+    """
+    SELECT
+        m.category,
+        SUM(b.amount) AS revenue
+    FROM bills b
+    JOIN medicines m
+        ON b.medicine_id = m.medicine_id
+    GROUP BY m.category
+    ORDER BY revenue DESC
+    """
+)
+
 conn_raw.close()
