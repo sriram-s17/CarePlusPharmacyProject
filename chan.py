@@ -88,6 +88,8 @@ for table in ["medicines", "customers", "bills", "reviews"]:
     print(f"{table}: {count} rows")
 
 conn_raw.close()
+
+
 # todo15
 import sqlite3
 import pandas as pd
