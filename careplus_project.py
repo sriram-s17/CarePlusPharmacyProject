@@ -224,3 +224,143 @@ with open("data/bills.csv") as file:
 
 print(f"Raw total {raw_total} | PYTHON TOTAL {python_total}")
 
+# ======================================================================
+# DAY 2
+# ======================================================================
+
+# TODO 11:
+def mask_phone_number(phoneno):
+    return "XXXXXX"+ phoneno.strip()[-4:]
+
+print("Masked number:", mask_phone_number("0000557549"))
+
+
+# TODO 12:
+conn_raw = sqlite3.connect("careplus_raw.db")
+conn_raw.execute("PRAGMA foreign_keys = ON;")
+
+# Create the four raw tables with the required constraints
+conn_raw.executescript("""
+CREATE TABLE medicines (
+    medicine_id VARCHAR(10) PRIMARY KEY,
+    medicine_name VARCHAR(100) NOT NULL CHECK(length(trim(medicine_name)) > 0),
+    category VARCHAR(100) NOT NULL,
+    unit_price INT NOT NULL CHECK(unit_price > 0)
+);
+
+CREATE TABLE customers (
+    customer_id VARCHAR(10) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL CHECK(length(trim(name)) > 0),
+    phone VARCHAR(12),
+    age INT,
+    area VARCHAR(100),
+    is_member VARCHAR(10)
+);
+
+CREATE TABLE bills (
+    bill_id INT,
+    bill_date DATE NOT NULL CHECK(length(trim(bill_date)) > 0),
+    customer_id VARCHAR(10) NOT NULL,
+    medicine_id VARCHAR(10) NOT NULL,
+    quantity INT,
+    unit_price DECIMAL(20,2),
+    amount INT NOT NULL CHECK(amount > 0),
+    payment_mode VARCHAR(20),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id)
+);
+
+CREATE TABLE reviews (
+    review_id INT PRIMARY KEY,
+    customer_id VARCHAR(10) NOT NULL,
+    rating INT,
+    review_text TEXT,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+""")
+
+# Read CSVs (keeping phone as text so leading zeros survive) and append to tables
+medicines_df = pd.read_csv("data/medicines.csv")
+customers_df = pd.read_csv("data/customers.csv", dtype={"phone": str})
+bills_df = pd.read_csv("data/bills.csv")
+reviews_df = pd.read_csv("data/reviews.csv")
+
+medicines_df.to_sql("medicines", conn_raw, if_exists="append", index=False)
+customers_df.to_sql("customers", conn_raw, if_exists="append", index=False)
+bills_df.to_sql("bills", conn_raw, if_exists="append", index=False)
+reviews_df.to_sql("reviews", conn_raw, if_exists="append", index=False)
+
+# Verify row counts
+for table in ["medicines", "customers", "bills", "reviews"]:
+    count = conn_raw.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    print(f"{table}: {count} rows")
+
+# TODO 13:
+
+def q(title, sql, db=conn_raw):
+    result = pd.read_sql(sql, db)
+    print("\n" + title)
+    print(result.head(10).to_string(index=False))
+    return result
+
+# TODO 14:
+suspicious_bills = q("Suspicious quantity bills:", """
+    SELECT bill_id, bill_date, quantity, amount
+    FROM bills
+    WHERE quantity > 5
+    ORDER BY quantity DESC
+    LIMIT 5;
+""")
+
+missing_ages_df = q("Customers with Missing Age","""
+  SELECT COUNT(*) AS missing_age
+  FROM customers
+  WHERE age IS NULL
+""")
+
+# TODO 15:
+bills_summary_df = q("Summary of bills:","""
+    SELECT 
+        COUNT(*) AS bills,
+        SUM(amount) AS revenue,
+        ROUND(AVG(amount), 2) AS average
+    FROM bills;
+""")
+
+payment_df = q("Bills count by payment_mode","""
+    SELECT 
+        payment_mode,
+        COUNT(*) AS bills
+    FROM bills
+    GROUP BY payment_mode
+    ORDER BY bills DESC;
+""")
+
+# TODO 16:
+category_df = q(
+    "Category-wise revenue",
+    """
+    SELECT
+        m.category,
+        SUM(b.amount) AS revenue
+    FROM bills b
+    JOIN medicines m
+        ON b.medicine_id = m.medicine_id
+    GROUP BY m.category
+    ORDER BY revenue DESC
+    """
+)
+
+# TODO 17:
+repeated_bill_df = q("Repeated Bill IDs",
+  """
+  SELECT
+      bill_id,
+      COUNT(*) AS copies
+  FROM bills
+  GROUP BY bill_id
+  HAVING COUNT(*) > 1
+  ORDER BY bill_id
+  """)
+
+conn_raw.close()
