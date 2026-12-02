@@ -244,7 +244,7 @@ conn_raw.executescript("""
 CREATE TABLE medicines (
     medicine_id VARCHAR(10) PRIMARY KEY,
     medicine_name VARCHAR(100) NOT NULL CHECK(length(trim(medicine_name)) > 0),
-    category VARCHAR(100) NOT NULL,
+    category VARCHAR(100),
     unit_price INT NOT NULL CHECK(unit_price > 0)
 );
 
@@ -264,7 +264,7 @@ CREATE TABLE bills (
     medicine_id VARCHAR(10) NOT NULL,
     quantity INT,
     unit_price DECIMAL(20,2),
-    amount INT NOT NULL CHECK(amount > 0),
+    amount DECIMAL(20, 2) NOT NULL CHECK(amount > 0),
     payment_mode VARCHAR(20),
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id)
@@ -292,8 +292,10 @@ reviews_df.to_sql("reviews", conn_raw, if_exists="append", index=False)
 
 # Verify row counts
 for table in ["medicines", "customers", "bills", "reviews"]:
-    count = conn_raw.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    result = conn_raw.execute(f"SELECT COUNT(*) FROM {table}")
+    count = result.fetchone()[0]
     print(f"{table}: {count} rows")
+
 
 # TODO 13:
 
