@@ -254,3 +254,77 @@ CREATE TABLE customers IF NOT EXISTS (
     is_member
 );
 """)
+
+# Connect to careplus_raw.db and enable foreign keys
+conn_raw = sqlite3.connect("careplus_raw.db")
+conn_raw.execute("PRAGMA foreign_keys = ON;")
+
+# Create the four raw tables with the required constraints
+conn_raw.executescript("""
+CREATE TABLE medicines (
+    medicine_id VARCHAR(10) PRIMARY KEY,
+    medicine_name VARCHAR(100) NOT NULL CHECK(length(trim(medicine_name)) > 0),
+    category VARCHAR(100) NOT NULL,
+    unit_price INT NOT NULL CHECK(unit_price > 0)
+);
+
+CREATE TABLE customers (
+    customer_id VARCHAR(10) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL CHECK(length(trim(name)) > 0),
+    phone VARCHAR(12),
+    age INT,
+    area VARCHAR(100),
+    is_member VARCHAR(10)
+);
+
+CREATE TABLE bills (
+    bill_id INT,
+    bill_date DATE NOT NULL CHECK(length(trim(bill_date)) > 0),
+    customer_id VARCHAR(10) NOT NULL,
+    medicine_id VARCHAR(10) NOT NULL,
+    quantity INT,
+    unit_price DECIMAL(20,2),
+    amount INT NOT NULL CHECK(amount > 0),
+    payment_mode VARCHAR(20),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id)
+);
+
+CREATE TABLE reviews (
+    review_id INT PRIMARY KEY,
+    customer_id VARCHAR(10) NOT NULL,
+    rating INT,
+    review_text TEXT,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+""")
+
+# Read CSVs (keeping phone as text so leading zeros survive) and append to tables
+medicines_df = pd.read_csv("data/medicines.csv")
+customers_df = pd.read_csv("data/customers.csv", dtype={"phone": str})
+bills_df = pd.read_csv("data/bills.csv")
+reviews_df = pd.read_csv("data/reviews.csv")
+
+medicines_df.to_sql("medicines", conn_raw, if_exists="append", index=False)
+customers_df.to_sql("customers", conn_raw, if_exists="append", index=False)
+bills_df.to_sql("bills", conn_raw, if_exists="append", index=False)
+reviews_df.to_sql("reviews", conn_raw, if_exists="append", index=False)
+
+# Verify row counts
+for table in ["medicines", "customers", "bills", "reviews"]:
+    count = conn_raw.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    print(f"{table}: {count} rows")
+
+# TODO 13:
+
+def q(title, sql, db=conn_raw):
+    result = pd.read_sql(sql, db)
+    print("\n" + title)
+    print(result.head(10).to_string(index=False))
+    return result
+
+customers = q("Customer Details", "SELECT * FROM customers")
+medicines = q("Medicine Details", "SELECT * FROM medicines")
+
+
+conn_raw.close()
