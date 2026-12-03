@@ -488,25 +488,18 @@ except sqlite3.Error as err:
     print("Refused dirty data:", err)
 
 # TODO 22: Prove with SQL using your `q` helper (passing `db` as 3rd argument)
-dup_check = q(
+dup_check = q("Repeated Bill IDs:",
     "SELECT bill_id, COUNT(*) AS cnt FROM bills GROUP BY bill_id HAVING COUNT(*) > 1;",
     conn,
-    db_path,
 )
-pay_check = q(
+pay_check = q("Count payment modes:",
     "SELECT payment_mode, COUNT(*) AS bills FROM bills GROUP BY payment_mode ORDER BY payment_mode;",
     conn,
-    db_path,
 )
-sql_total = q(
+sql_total = q("Total Bills and Revenue:",
     "SELECT COUNT(*) AS bill_count, SUM(amount) AS revenue FROM bills;",
     conn,
-    db_path,
 )
-
-print("Duplicate rows check:\n", dup_check)  # Empty
-print("Payment mode check:\n", pay_check)    # Card 86, Cash 116, GPay 198
-print("SQL total:\n", sql_total)             # 400 bills, 83825 revenue
 
 # TODO 23: Three totals check (`python_total` comes from Day 1)
 sql_rev = int(sql_total["revenue"].iloc[0])
@@ -519,6 +512,7 @@ BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 
 # TODO 25: Chart 1 - Revenue by category (smallest to largest so largest is on top)
+CHARTS_DIR = "E:\\SSRTIC\\Team4 - CareplusPharmacy\\Careplus_Pharmacy_Kit\\CarePlusPharmacyProject\\CarePlusPharmacyProject\\charts"
 by_category = full.groupby("category")["amount"].sum().sort_values(ascending=True)
 plt.figure(figsize=(8, 4.5))
 by_category.plot(kind="barh", color=BLUE)
@@ -526,7 +520,7 @@ plt.title("Revenue by category")
 plt.xlabel("Revenue (Rs)")
 plt.ylabel("Category")
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "fig1_category.png", dpi=150)
+plt.savefig(f"{CHARTS_DIR}fig1_category.png", dpi=150)
 plt.close()
 
 # TODO 26: Chart 2 - Bills by month
@@ -538,7 +532,7 @@ plt.xlabel("Month")
 plt.ylabel("Number of bills")
 plt.xticks(range(1, 13))
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "fig2_month.png", dpi=150)
+plt.savefig(f"{CHARTS_DIR}fig2_month.png", dpi=150)
 plt.close()
 
 # TODO 27: Chart 3 - Bills by day of the week (Monday to Sunday)
@@ -552,7 +546,7 @@ plt.title("Bills by day of the week")
 plt.xlabel("Weekday")
 plt.ylabel("Number of bills")
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "fig3_weekday.png", dpi=150)
+plt.savefig(f"{CHARTS_DIR}fig3_weekday.png", dpi=150)
 plt.close()
 
 # TODO 28: Chart 4 - How customers pay
@@ -561,7 +555,7 @@ plt.figure(figsize=(6, 6))
 plt.pie(pay.values, labels=pay.index, autopct="%1.0f%%", startangle=90)
 plt.title("How customers pay")
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "fig4_payment.png", dpi=150)
+plt.savefig(f"{CHARTS_DIR}fig4_payment.png", dpi=150)
 plt.close()
 
 # TODO 29: Insights for the owner's memo
