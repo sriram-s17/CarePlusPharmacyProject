@@ -368,6 +368,11 @@ repeated_bill_df = q("Repeated Bill IDs",
 conn_raw.close()
 
 
+# ======================================================================
+# DAY 3
+# ======================================================================
+
+
 # TODO 18:
 print("bills shape:", bills.shape)  # Expected: (406, 8)
 print(bills.head())
