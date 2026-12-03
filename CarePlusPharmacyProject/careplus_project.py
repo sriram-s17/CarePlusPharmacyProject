@@ -512,7 +512,7 @@ BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 
 # TODO 25: Chart 1 - Revenue by category (smallest to largest so largest is on top)
-CHARTS_DIR = "E:\\SSRTIC\\Team4 - CareplusPharmacy\\Careplus_Pharmacy_Kit\\CarePlusPharmacyProject\\CarePlusPharmacyProject\\charts"
+CHARTS_DIR = "E:\\SSRTIC\\Team4 - CareplusPharmacy\\Careplus_Pharmacy_Kit\\CarePlusPharmacyProject\\CarePlusPharmacyProject\\charts\\"
 by_category = full.groupby("category")["amount"].sum().sort_values(ascending=True)
 plt.figure(figsize=(8, 4.5))
 by_category.plot(kind="barh", color=BLUE)
