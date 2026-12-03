@@ -280,15 +280,15 @@ CREATE TABLE reviews (
 """)
 
 # Read CSVs (keeping phone as text so leading zeros survive) and append to tables
-medicines_df = pd.read_csv("data/medicines.csv")
-customers_df = pd.read_csv("data/customers.csv", dtype={"phone": str})
-bills_df = pd.read_csv("data/bills.csv")
-reviews_df = pd.read_csv("data/reviews.csv")
+medicines = pd.read_csv("data/medicines.csv")
+customers = pd.read_csv("data/customers.csv", dtype={"phone": str})
+bills = pd.read_csv("data/bills.csv")
+reviews = pd.read_csv("data/reviews.csv")
 
-medicines_df.to_sql("medicines", conn_raw, if_exists="append", index=False)
-customers_df.to_sql("customers", conn_raw, if_exists="append", index=False)
-bills_df.to_sql("bills", conn_raw, if_exists="append", index=False)
-reviews_df.to_sql("reviews", conn_raw, if_exists="append", index=False)
+medicines.to_sql("medicines", conn_raw, if_exists="append", index=False)
+customers.to_sql("customers", conn_raw, if_exists="append", index=False)
+bills.to_sql("bills", conn_raw, if_exists="append", index=False)
+reviews.to_sql("reviews", conn_raw, if_exists="append", index=False)
 
 # Verify row counts
 for table in ["medicines", "customers", "bills", "reviews"]:
@@ -366,3 +366,227 @@ repeated_bill_df = q("Repeated Bill IDs",
   """)
 
 conn_raw.close()
+
+
+# ======================================================================
+# DAY 3
+# ======================================================================
+
+
+# TODO 18:
+print("bills shape:", bills.shape)  # Expected: (406, 8)
+print(bills.head())
+print(customers.head())
+print("\nMissing values in bills:\n", bills.isnull().sum())
+print("\nMissing values in customers:\n", customers.isnull().sum())  # age: 10
+print("\nRepeated bill_ids:", bills["bill_id"].duplicated().sum())  # 6
+print("\nRaw payment_mode counts:\n", bills["payment_mode"].value_counts(dropna=False))
+print("\nSummary stats:\n", bills[["quantity", "unit_price", "amount"]].describe())
+
+# TODO 19: Fix the 4 problems one at a time
+customers["phone"] = customers["phone"].apply(mask_phone_number)  # Day 2 helper
+
+# 1. Repeated bills: keep first occurrence
+bills_clean = bills.drop_duplicates(subset="bill_id", keep="first").copy()
+
+# 2. Payment mode: strip, lowercase, map to canonical values
+payment_map = {
+    "gpay": "GPay",
+    "g-pay": "GPay",
+    "g pay": "GPay",
+    "google pay": "GPay",
+    "card": "Card",
+    "debit card": "Card",
+    "credit card": "Card",
+    "cash": "Cash",
+}
+bills_clean["payment_mode"] = (
+    bills_clean["payment_mode"]
+    .astype(str)
+    .str.strip()
+    .str.lower()
+    .map(payment_map)
+)
+
+# 3. Quantity typos: where quantity * unit_price != amount, fix quantity using whole-number division
+typo_mask = bills_clean["quantity"] * bills_clean["unit_price"] != bills_clean["amount"]
+bills_clean.loc[typo_mask, "quantity"] = (
+    bills_clean.loc[typo_mask, "amount"] // bills_clean.loc[typo_mask, "unit_price"]
+)
+
+# 4. Missing age: fill with median and cast to int
+median_age = customers["age"].median()
+customers["age"] = customers["age"].fillna(median_age).astype(int)
+
+pandas_total = int(bills_clean["amount"].sum())
+print(f"\nCleaned bills: {len(bills_clean)} | pandas_total: {pandas_total}")  # 400 and 83825
+
+# TODO 20: Merge into `full` and add helper columns
+full = (
+    bills_clean.merge(
+        medicines[["medicine_id", "medicine_name", "category"]],
+        on="medicine_id",
+        how="left",
+    )
+    .merge(
+        customers[["customer_id", "age", "is_member"]],
+        on="customer_id",
+        how="left",
+    )
+)
+print("Rows before merge:", len(bills_clean), "| Rows after merge:", len(full))  # 400 and 400
+
+full["bill_date"] = pd.to_datetime(full["bill_date"])
+full["month"] = full["bill_date"].dt.month
+full["weekday"] = full["bill_date"].dt.day_name()
+full["weekend"] = (full["bill_date"].dt.dayofweek >= 5).astype(int)
+full["member"] = (full["is_member"] == "Yes").astype(int)
+full["digital"] = full["payment_mode"].isin(["GPay", "Card"]).astype(int)
+
+# TODO 21: Strict SQLite database `careplus.db`
+db_path = "careplus.db"
+conn = sqlite3.connect(db_path)
+cur = conn.cursor()
+
+cur.execute("DROP TABLE IF EXISTS bills;")
+cur.execute("""
+CREATE TABLE bills (
+    bill_id INTEGER PRIMARY KEY,
+    bill_date TEXT NOT NULL,
+    customer_id INTEGER NOT NULL,
+    medicine_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 6),
+    unit_price REAL NOT NULL CHECK (unit_price > 0),
+    amount REAL NOT NULL CHECK (amount > 0),
+    payment_mode TEXT NOT NULL CHECK (payment_mode IN ('GPay', 'Card', 'Cash'))
+);
+""")
+
+db_cols = [
+    "bill_id",
+    "bill_date",
+    "customer_id",
+    "medicine_id",
+    "quantity",
+    "unit_price",
+    "amount",
+    "payment_mode",
+]
+bills_for_db = bills_clean[db_cols].copy()
+bills_for_db["bill_date"] = bills_for_db["bill_date"].astype(str)
+
+bills_for_db.to_sql("bills", conn, if_exists="append", index=False)
+conn.commit()
+
+# Optional test: try loading raw `bills` into a spare table to verify CHECK/PK constraints reject dirty rows
+try:
+    cur.execute("CREATE TEMP TABLE bills_test AS SELECT * FROM bills WHERE 0;")
+    raw_copy = bills[db_cols].copy()
+    raw_copy["bill_date"] = raw_copy["bill_date"].astype(str)
+    # Note: CREATE TABLE AS SELECT doesn't copy constraints; use a strict temp table if testing constraints
+except sqlite3.Error as err:
+    print("Refused dirty data:", err)
+
+# TODO 22: Prove with SQL using your `q` helper (passing `db` as 3rd argument)
+dup_check = q(
+    "SELECT bill_id, COUNT(*) AS cnt FROM bills GROUP BY bill_id HAVING COUNT(*) > 1;",
+    conn,
+    db_path,
+)
+pay_check = q(
+    "SELECT payment_mode, COUNT(*) AS bills FROM bills GROUP BY payment_mode ORDER BY payment_mode;",
+    conn,
+    db_path,
+)
+sql_total = q(
+    "SELECT COUNT(*) AS bill_count, SUM(amount) AS revenue FROM bills;",
+    conn,
+    db_path,
+)
+
+print("Duplicate rows check:\n", dup_check)  # Empty
+print("Payment mode check:\n", pay_check)    # Card 86, Cash 116, GPay 198
+print("SQL total:\n", sql_total)             # 400 bills, 83825 revenue
+
+# TODO 23: Three totals check (`python_total` comes from Day 1)
+sql_rev = int(sql_total["revenue"].iloc[0])
+status = "ALL AGREE" if (python_total == sql_rev == pandas_total) else "MISMATCH"
+print(f"THE THREE TOTALS: Python {python_total} | SQL {sql_rev} | pandas {pandas_total}")
+print(status)
+
+# TODO 24: Shared palette
+BLUE = "#2a78d6"
+ORANGE = "#eb6834"
+
+# TODO 25: Chart 1 - Revenue by category (smallest to largest so largest is on top)
+by_category = full.groupby("category")["amount"].sum().sort_values(ascending=True)
+plt.figure(figsize=(8, 4.5))
+by_category.plot(kind="barh", color=BLUE)
+plt.title("Revenue by category")
+plt.xlabel("Revenue (Rs)")
+plt.ylabel("Category")
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "fig1_category.png", dpi=150)
+plt.close()
+
+# TODO 26: Chart 2 - Bills by month
+by_month = full.groupby("month").size()
+plt.figure(figsize=(8, 4.5))
+by_month.plot(kind="line", marker="o", color=BLUE)
+plt.title("Bills by month")
+plt.xlabel("Month")
+plt.ylabel("Number of bills")
+plt.xticks(range(1, 13))
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "fig2_month.png", dpi=150)
+plt.close()
+
+# TODO 27: Chart 3 - Bills by day of the week (Monday to Sunday)
+day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+by_day = full["weekday"].value_counts().reindex(day_order)
+bar_colors = [ORANGE if d in ("Saturday", "Sunday") else BLUE for d in day_order]
+
+plt.figure(figsize=(8, 4.5))
+plt.bar(by_day.index, by_day.values, color=bar_colors)
+plt.title("Bills by day of the week")
+plt.xlabel("Weekday")
+plt.ylabel("Number of bills")
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "fig3_weekday.png", dpi=150)
+plt.close()
+
+# TODO 28: Chart 4 - How customers pay
+pay = full["payment_mode"].value_counts()
+plt.figure(figsize=(6, 6))
+plt.pie(pay.values, labels=pay.index, autopct="%1.0f%%", startangle=90)
+plt.title("How customers pay")
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "fig4_payment.png", dpi=150)
+plt.close()
+
+# TODO 29: Insights for the owner's memo
+medicine_revenue = full.groupby("medicine_name")["amount"].sum().sort_values(ascending=False)
+top_category = by_category.idxmax()
+weekend_share = full["weekend"].mean()
+digital_share = full["digital"].mean()
+
+cold_mask = full["category"] == "Cold and Cough"
+cold_months = full["month"].isin([10, 11, 12, 1])
+cold_season = cold_mask[cold_months].mean()
+cold_rest = cold_mask[~cold_months].mean()
+
+members = (
+    full.groupby("is_member")
+    .agg(
+        customers=("customer_id", "nunique"),
+        bills=("bill_id", "count"),
+    )
+)
+members["bills_per_customer"] = members["bills"] / members["customers"]
+
+print("Top category:", top_category)
+print(f"Weekend share: {weekend_share:.0%}")
+print(f"Digital share: {digital_share:.0%}")
+print(f"Cold & Cough share (Oct-Jan): {cold_season:.0%} vs other months: {cold_rest:.0%}")
+print("\nMedicine revenue:\n", medicine_revenue)
+print("\nMembership summary:\n", members)
