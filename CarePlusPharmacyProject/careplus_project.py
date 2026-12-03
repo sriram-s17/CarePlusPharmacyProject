@@ -28,7 +28,7 @@ import pandas as pd
 
 # Data visualization
 import matplotlib
-matplotlib.use("Agg") # Save charts as image files instead of opening windows
+matplotlib.use("Agg") # Save charts as image files instead of opening windows # Anti Grain Geometry
 import matplotlib.pyplot as plt 
 
 
@@ -374,84 +374,99 @@ conn_raw.close()
 
 
 # TODO 18:
-print("bills shape:", bills.shape)  # Expected: (406, 8)
-print(bills.head())
+print("bills shape:", bills.shape)  # Expected: (rows, columns) = (406, 8)
+print(bills.head()) # first 5 rows
 print(customers.head())
-print("\nMissing values in bills:\n", bills.isnull().sum())
+print("\nMissing values in bills:\n", bills.isnull().sum()) # isnull retunrs True or False, # sum returns count True column wise
 print("\nMissing values in customers:\n", customers.isnull().sum())  # age: 10
-print("\nRepeated bill_ids:", bills["bill_id"].duplicated().sum())  # 6
-print("\nRaw payment_mode counts:\n", bills["payment_mode"].value_counts(dropna=False))
+print("\nRepeated bill_ids:", bills["bill_id"].duplicated().sum())  # 6 # duplicated return True for duplicate # sum counts how many True
+print("\nRaw payment_mode counts:\n", bills["payment_mode"].value_counts(dropna=False)) # count unique value (ex: GPay: 184, GPAY: 6) # dropna False - count missing values
 print("\nSummary stats:\n", bills[["quantity", "unit_price", "amount"]].describe())
+#std - common differnce between all values
+#percentile - 50% mean 203th value in ascending order of values
 
 # TODO 19: Fix the 4 problems one at a time
 customers["phone"] = customers["phone"].apply(mask_phone_number)  # Day 2 helper
+# apply() pass each value to mask phone number
 
 # 1. Repeated bills: keep first occurrence
-bills_clean = bills.drop_duplicates(subset="bill_id", keep="first").copy()
+bills_clean = bills.drop_duplicates(subset="bill_id", keep="first")
+# subset - search duplicate on which columns
 
 # 2. Payment mode: strip, lowercase, map to canonical values
 payment_map = {
-    "gpay": "GPay",
-    "g-pay": "GPay",
-    "g pay": "GPay",
-    "google pay": "GPay",
-    "card": "Card",
-    "debit card": "Card",
-    "credit card": "Card",
+    "GPay":"GPay",
+    "Card":"Card",
+    "Cash":"Cash",
     "cash": "Cash",
+    "CARD":"Card",
+    "GPAY":"GPay",
+    "G-Pay":"GPay",
+    "Google Pay": "GPay",
+    "gpay": "GPay"
 }
-bills_clean["payment_mode"] = (
-    bills_clean["payment_mode"]
-    .astype(str)
-    .str.strip()
-    .str.lower()
-    .map(payment_map)
-)
+bills_clean["payment_mode"] = (bills_clean["payment_mode"].astype(str).str.strip().map(payment_map))
+# map - convert values based on given payment map
 
 # 3. Quantity typos: where quantity * unit_price != amount, fix quantity using whole-number division
+
+# filter wrong quantities row and return as True for wrong quantities or False for correct quantities,, that is mask
 typo_mask = bills_clean["quantity"] * bills_clean["unit_price"] != bills_clean["amount"]
+
+# loc - normmally select rows and column like using square bracket
+# correcting wrong quantities
 bills_clean.loc[typo_mask, "quantity"] = (
     bills_clean.loc[typo_mask, "amount"] // bills_clean.loc[typo_mask, "unit_price"]
 )
 
 # 4. Missing age: fill with median and cast to int
+# median - middle value in asscending order
 median_age = customers["age"].median()
-customers["age"] = customers["age"].fillna(median_age).astype(int)
+customers["age"] = customers["age"].fillna(median_age).astype(int) # astye convert full column to integer column
 
-pandas_total = int(bills_clean["amount"].sum())
+pandas_total = int(bills_clean["amount"].sum()) # 83825
 print(f"\nCleaned bills: {len(bills_clean)} | pandas_total: {pandas_total}")  # 400 and 83825
 
-# TODO 20: Merge into `full` and add helper columns
+# TODO 20: Merge bills, medicines and customers into `full` and add new columns
 full = (
     bills_clean.merge(
         medicines[["medicine_id", "medicine_name", "category"]],
-        on="medicine_id",
-        how="left",
+        on="medicine_id", # merge based on medicine id
+        how="left", # all values in bills will come but only matching values in medicines
     )
     .merge(
         customers[["customer_id", "age", "is_member"]],
         on="customer_id",
-        how="left",
+        how="left", # values in combine bills and medicine will come
     )
 )
 print("Rows before merge:", len(bills_clean), "| Rows after merge:", len(full))  # 400 and 400
 
+# dt - accessor
 full["bill_date"] = pd.to_datetime(full["bill_date"])
-full["month"] = full["bill_date"].dt.month
-full["weekday"] = full["bill_date"].dt.day_name()
-full["weekend"] = (full["bill_date"].dt.dayofweek >= 5).astype(int)
+
+# creating new columns
+full["month"] = full["bill_date"].dt.month # return 1 to 12
+full["weekday"] = full["bill_date"].dt.day_name() 
+# converting True or False to 1 or 0 using astype(int)
+full["weekend"] = (full["bill_date"].dt.dayofweek >= 5).astype(int) # dayofweek returns 0 to 6 # starting from monday
 full["member"] = (full["is_member"] == "Yes").astype(int)
+# isin() - return True or False if payment_mode available in Gpay or card
 full["digital"] = full["payment_mode"].isin(["GPay", "Card"]).astype(int)
+
+print(full.head().to_string())
 
 # TODO 21: Strict SQLite database `careplus.db`
 db_path = "careplus.db"
 conn = sqlite3.connect(db_path)
-cur = conn.cursor()
 
-cur.execute("DROP TABLE IF EXISTS bills;")
-cur.execute("""
+conn.execute("DROP TABLE IF EXISTS bills;")
+
+# creating table with all constraints
+# primary key = unique and not null
+conn.execute("""
 CREATE TABLE bills (
-    bill_id INTEGER PRIMARY KEY,
+    bill_id INTEGER PRIMARY KEY, 
     bill_date TEXT NOT NULL,
     customer_id INTEGER NOT NULL,
     medicine_id INTEGER NOT NULL,
@@ -462,26 +477,21 @@ CREATE TABLE bills (
 );
 """)
 
-db_cols = [
-    "bill_id",
-    "bill_date",
-    "customer_id",
-    "medicine_id",
-    "quantity",
-    "unit_price",
-    "amount",
-    "payment_mode",
-]
-bills_for_db = bills_clean[db_cols].copy()
-bills_for_db["bill_date"] = bills_for_db["bill_date"].astype(str)
+# bills_for_db = bills_clean.copy()
+# bills_for_db["bill_date"] = bills_for_db["bill_date"].astype(str)
 
-bills_for_db.to_sql("bills", conn, if_exists="append", index=False)
+# to_sql - pandas function, create table and insert value
+# if_exists = append values instead of creating new table
+# index - false - remove index(0, 1, 2..) column
+bills_clean.to_sql("bills", conn, if_exists="append", index=False)
+
+# save the values
 conn.commit()
 
 # Optional test: try loading raw `bills` into a spare table to verify CHECK/PK constraints reject dirty rows
 try:
-    cur.execute("CREATE TEMP TABLE bills_test AS SELECT * FROM bills WHERE 0;")
-    raw_copy = bills[db_cols].copy()
+    conn.execute("CREATE TEMP TABLE bills_test AS SELECT * FROM bills WHERE 0;")
+    raw_copy = bills.copy()
     raw_copy["bill_date"] = raw_copy["bill_date"].astype(str)
     # Note: CREATE TABLE AS SELECT doesn't copy constraints; use a strict temp table if testing constraints
 except sqlite3.Error as err:
@@ -502,25 +512,27 @@ sql_total = q("Total Bills and Revenue:",
 )
 
 # TODO 23: Three totals check (`python_total` comes from Day 1)
+# Finding sql total
 sql_rev = int(sql_total["revenue"].iloc[0])
+
 status = "ALL AGREE" if (python_total == sql_rev == pandas_total) else "MISMATCH"
 print(f"THE THREE TOTALS: Python {python_total} | SQL {sql_rev} | pandas {pandas_total}")
 print(status)
 
 # TODO 24: Shared palette
-BLUE = "#2a78d6"
+BLUE = "#2a78d6" # hexadecimal code
 ORANGE = "#eb6834"
 
 # TODO 25: Chart 1 - Revenue by category (smallest to largest so largest is on top)
-CHARTS_DIR = "E:\\SSRTIC\\Team4 - CareplusPharmacy\\Careplus_Pharmacy_Kit\\CarePlusPharmacyProject\\CarePlusPharmacyProject\\charts\\"
+CHARTS_DIR = "charts\\"
 by_category = full.groupby("category")["amount"].sum().sort_values(ascending=True)
-plt.figure(figsize=(8, 4.5))
+plt.figure(figsize=(8, 4.5)) # width, height
 by_category.plot(kind="barh", color=BLUE)
 plt.title("Revenue by category")
 plt.xlabel("Revenue (Rs)")
 plt.ylabel("Category")
-plt.tight_layout()
-plt.savefig(f"{CHARTS_DIR}fig1_category.png", dpi=150)
+plt.tight_layout() # adjust both labels and graph to fit in the figure
+plt.savefig(f"{CHARTS_DIR}fig1_category.png", dpi=150) # dot per inch
 plt.close()
 
 # TODO 26: Chart 2 - Bills by month
