@@ -526,7 +526,7 @@ ORANGE = "#eb6834"
 # TODO 25: Chart 1 - Revenue by category (smallest to largest so largest is on top)
 CHARTS_DIR = "charts\\"
 by_category = full.groupby("category")["amount"].sum().sort_values(ascending=True)
-plt.figure(figsize=(8, 4.5)) # width, height
+plt.figure(figsize=(8, 4.5)) # width, height # unit = inch
 by_category.plot(kind="barh", color=BLUE)
 plt.title("Revenue by category")
 plt.xlabel("Revenue (Rs)")
@@ -549,7 +549,11 @@ plt.close()
 
 # TODO 27: Chart 3 - Bills by day of the week (Monday to Sunday)
 day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+# counts no. of bills in each day and then reorder by mon, tue, wed.. 
 by_day = full["weekday"].value_counts().reindex(day_order)
+
+# set orange color for sat, sun, blue collor for weekdays and return as list
 bar_colors = [ORANGE if d in ("Saturday", "Sunday") else BLUE for d in day_order]
 
 plt.figure(figsize=(8, 4.5))
