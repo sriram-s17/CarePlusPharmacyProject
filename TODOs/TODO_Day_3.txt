@@ -1,0 +1,122 @@
+TODO 18 - load and explore the data with pandas
+  Yesterday SQL showed you what is wrong with the raw data. Today you work with the same data in
+  pandas. Declare four tables: bills, customers (keep the phone as text so the leading zeros
+  survive), medicines and reviews, each read from its CSV file in the data folder. Then explore
+  bills and customers before you change anything: how many rows and columns bills has (406 rows,
+  8 columns), what the first few rows look like, which columns have missing values (only age in
+  customers, with 10), how many bill_ids are repeated (6), how many bills there are for each
+  payment_mode (9 different spellings) and the summary statistics of quantity, unit_price and
+  amount. Look at the largest quantity in the summary: 30 looks wrong for a pharmacy bill. The
+  idea is to confirm with pandas what SQL found yesterday. If your pandas numbers differ from
+  your SQL numbers, stop and find out why before you go on. read_csv loads a file, and shape,
+  head, isnull().sum(), duplicated(), value_counts() and describe() answer the questions above.
+
+TODO 19 - fix the 4 problems
+  Now you fix what you found, one problem at a time, and then add up the amount to get
+  pandas_total. Mask the phone numbers of the customers using your mask_phone function from Day 2.
+  Problem 1, repeated bills: keep only the first copy of every bill_id. Problem 2, payment_mode:
+  after the fix it must contain only GPay, Card and Cash, so remove stray spaces, make the text
+  lower case and then translate each spelling to the right one of the three names with a
+  dictionary. Problem 3, quantity typos: the amount column is correct, so for every row where
+  quantity times unit_price is not equal to amount, set quantity to amount divided by unit_price
+  (whole-number division). Problem 4, missing age: fill the empty ages with the median age and
+  make the column whole numbers. Print the number of bills and pandas_total. You should get 400
+  bills and a pandas_total of 83825. drop_duplicates with subset set to bill_id handles problem 1;
+  .str.strip().str.lower().map() handles problem 2; a True or False mask with .loc handles
+  problem 3; fillna with the median and astype(int) handle problem 4. Think about why you make the
+  text lower case before you translate it: it lets a small dictionary cover every spelling.
+
+TODO 20 - merge the tables into one: full
+  Build one ready table called full. Start from the cleaned bills and merge it with medicines
+  (bring in medicine_name and category) and with customers (bring in age and is_member), joining
+  on medicine_id and customer_id. Print the number of rows before and after: it must stay 400,
+  because a different number means the join went wrong. Then add helper columns that the charts
+  and models will use: bill_date as a real date, month (1 to 12), weekday (the day name),
+  weekend (1 for Saturday or Sunday, otherwise 0), member (1 if is_member is Yes, otherwise 0) and
+  digital (1 if the bill was paid with GPay or Card, 0 for Cash). merge with on= joins two tables
+  on a shared column, pd.to_datetime makes a date, the .dt part gives the month, the day name and
+  the day number of the week (Saturday and Sunday are 5 and 6, so 5 or more means weekend), and
+  astype(int) turns True and False into 1 and 0.
+
+TODO 21 - a strict table: db
+  Create a new database file, careplus.db, and a bills table with strict rules. bill_id is the
+  PRIMARY KEY. bill_date, customer_id and medicine_id must not be empty. quantity must be between
+  1 and 6. unit_price and amount must be above 0. payment_mode may only be GPay, Card or Cash.
+  Then load your cleaned bills into it. Here the database is the gatekeeper: if any dirty row is
+  left in your data, the load is refused with an error that names the broken rule, so a
+  successful load is the proof that the cleaning worked. Use the cleaned bills table with the
+  same columns as the database table, not the big merged table. CHECK adds a rule to a column,
+  and CHECK with IN limits a column to a list of allowed values. Try it for yourself: load the
+  raw uncleaned bills into a spare copy and watch the database refuse them.
+
+TODO 22 - prove it with SQL
+  Use your q helper on the new database (give db as the third input, because q uses the raw
+  database when you give nothing). Run the same checks as Day 2 and expect clean answers: first,
+  bill_ids that appear more than once, which should give no rows at all; second, the bills for
+  each payment_mode, which should give exactly three rows (Card 86, Cash 116 and GPay 198). Then
+  declare sql_total with the total revenue and the number of bills; you should get 83825 from 400
+  bills. These are the very queries that found the problems yesterday, so now they prove the fix.
+
+TODO 23 - the three totals
+  This is the check that matters most this week. Print the three totals on one line: python_total
+  (from Day 1), the SQL revenue (from sql_total) and pandas_total. If all three are equal, print
+  ALL AGREE, otherwise print MISMATCH. You should see: THE THREE TOTALS: Python 83825 | SQL 83825
+  | pandas 83825 and ALL AGREE. If you see MISMATCH, do not carry on; find which tool is different
+  and why (repeated bills and quantity typos are the usual suspects). sql_total is a small table,
+  so take the first value of its revenue column, and chain the two comparisons with == in one
+  condition.
+
+TODO 24 - the colours
+  Declare two colour names so that all four charts look the same: BLUE for the normal bars and
+  lines, and ORANGE for the thing you want the owner to notice. Use the colour codes #2a78d6 for
+  BLUE and #eb6834 for ORANGE. Putting the colours in one place means you can change the look of
+  every chart by editing two lines.
+
+TODO 25 - Chart 1: revenue by category
+  Draw a horizontal bar chart of revenue for each category and save it as
+  charts/fig1_category.png. Declare by_category first (the total amount for each category, from
+  smallest to largest, so the biggest bar ends up on top). Give the chart a title and a label on
+  the revenue axis, and finish with the saving and closing steps so the next chart starts fresh.
+  You should see Vitamins first (35640), then Cold and Cough (26910), Pain and Fever (11995),
+  Digestive Care (6860) and First Aid (2420). groupby with sum, sort_values and plot with
+  kind="barh" do the work. Every chart you give the owner needs a title, labelled axes and one
+  sentence saying what it tells him.
+
+TODO 26 - Chart 2: bills by month
+  Draw a line chart of the number of bills in each month and save it as charts/fig2_month.png.
+  Declare by_month first (the number of rows for each month). Mark each month with a dot, give
+  the chart a title and label both axes. The line should rise in the colder months and peak in
+  November (53 bills), with May the lowest (24 bills). Counting rows per group is done with
+  groupby followed by size, and plot with kind="line" and a marker draws it.
+
+TODO 27 - Chart 3: bills by day of the week
+  Draw a bar chart of the number of bills for each weekday, in the order Monday to Sunday, and
+  colour the Saturday and Sunday bars ORANGE and the others BLUE. Save it as
+  charts/fig3_weekday.png and declare by_day first. Saturday is the busiest day with 69 bills.
+  value_counts sorts by size, so use reindex with the list of day names to put the days in order,
+  and give the colours as a list with one colour per bar. Add a title and an axis label.
+
+TODO 28 - Chart 4: how customers pay
+  Draw a pie chart of the share of bills for each payment_mode (GPay, Cash and Card) and save it
+  as charts/fig4_payment.png. Declare pay first (the number of bills for each payment mode). Show
+  each slice as a percentage and add a title. You should see GPay about 50 percent, Cash about 29
+  percent and Card about 22 percent (198, 116 and 86 bills). value_counts gives the counts,
+  and plt.pie with autopct shows the percentages.
+
+TODO 29 - insights for the owner
+  Collect the numbers that the owner's memo will need on Day 5, and print the key ones. Declare
+  medicine_revenue (revenue for each medicine_name, highest first), top_category (the category
+  with the highest revenue), weekend_share (the share of bills on Saturday and Sunday),
+  digital_share (the share of bills not paid in Cash), cold_season and cold_rest (the share of
+  bills that are Cold and Cough items in October to January compared with the other months) and
+  members (for is_member Yes and No: the number of customers, the number of bills and the bills
+  per customer). You should find Vitamins on top, weekend 33 percent, digital 71 percent, Cold and
+  Cough 50 percent in October to January against 30 percent in the other months, and card members
+  buying 5.7 times against 2.7. The average of a column of 1s and 0s is the share of 1s, so
+  .mean() gives a share directly; isin lets you pick the months October, November, December and
+  January, and a tilde in front of the test means "all the other months". groupby with agg and
+  nunique counts the different customers.
+
+Done for today when: Python, SQL and pandas give the same total, the four charts are saved in
+the charts folder, and your cleaning log lists each problem, the rows affected and the fix (10
+missing ages, 6 repeated bills, 35 messy payment rows, 3 quantity typos).
