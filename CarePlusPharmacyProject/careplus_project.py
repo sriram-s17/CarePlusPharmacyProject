@@ -600,3 +600,118 @@ print(f"Digital share: {digital_share:.0%}")
 print(f"Cold & Cough share (Oct-Jan): {cold_season:.0%} vs other months: {cold_rest:.0%}")
 print("\nMedicine revenue:\n", medicine_revenue)
 print("\nMembership summary:\n", members)
+
+# ======================================================================
+# DAY 4 - Machine Learning
+# ======================================================================
+
+# TODO 30: Linear Regression - Predict bill amount
+X_reg = full[["unit_price", "age", "member", "weekend"]]
+y_reg = full["amount"]
+
+X_train_reg, X_test_reg, y_train_reg, y_test_reg = train_test_split(
+    X_reg, y_reg, test_size=0.25, random_state=42
+)
+
+reg = LinearRegression()
+reg.fit(X_train_reg, y_train_reg)
+y_pred_reg = reg.predict(X_test_reg)
+
+r2 = r2_score(y_test_reg, y_pred_reg)
+error = mean_absolute_error(y_test_reg, y_pred_reg)
+guess = [y_train_reg.mean()] * len(y_test_reg)
+guess_error = mean_absolute_error(y_test_reg, guess)
+
+print("\nTODO 30 - LINEAR REGRESSION")
+print(f"R2 Score: {r2:.2f}")
+print(f"Model Error: Rs {error:.2f}")
+print(f"Plain Guess Error: Rs {guess_error:.2f}")
+
+
+# TODO 31: Decision Tree - Will the customer pay digitally?
+X_clf = full[["age", "amount", "member", "weekend"]]
+y_clf = full["digital"]
+
+X_train_clf, X_test_clf, y_train_clf, y_test_clf = train_test_split(
+    X_clf, y_clf, test_size=0.25, random_state=42
+)
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+tree.fit(X_train_clf, y_train_clf)
+y_pred_tree = tree.predict(X_test_clf)
+
+acc = accuracy_score(y_test_clf, y_pred_tree)
+baseline = max(y_test_clf.mean(), 1 - y_test_clf.mean())
+cm = confusion_matrix(y_test_clf, y_pred_tree)
+
+print("\nTODO 31 - DECISION TREE")
+print(f"Accuracy: {acc:.2f} | Baseline: {baseline:.2f}")
+print("Confusion Matrix:\n", cm)
+
+
+# TODO 32: Random Forest - Stronger model on the same question
+forest = RandomForestClassifier(n_estimators=100, max_depth=4, random_state=42)
+forest.fit(X_train_clf, y_train_clf)
+y_pred_forest = forest.predict(X_test_clf)
+
+acc_forest = accuracy_score(y_test_clf, y_pred_forest)
+importance = pd.Series(forest.feature_importances_, index=X_clf.columns).sort_values(ascending=False).round(2)
+
+print("\nTODO 32 - RANDOM FOREST")
+print(f"Forest Accuracy: {acc_forest:.2f} | Tree Accuracy: {acc:.2f} | Baseline: {baseline:.2f}")
+print("Feature Importance:\n", importance)
+
+
+# TODO 33: K-Means Clustering - Find the customer groups
+people = (
+    full.groupby("customer_id")
+    .agg(
+        bills=("bill_id", "count"),
+        quantity=("quantity", "sum"),
+        spent=("amount", "sum"),
+    )
+    .reset_index()
+)
+
+scaler = StandardScaler()
+people_scaled = scaler.fit_transform(people[["bills", "quantity", "spent"]])
+
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
+people["cluster"] = kmeans.fit_predict(people_scaled)
+
+# Sort clusters by average spend (lowest -> highest) and map names
+cluster_order = people.groupby("cluster")["spent"].mean().sort_values().index.tolist()
+segment_names = {
+    cluster_order[0]: "Occasional",
+    cluster_order[1]: "Steady",
+    cluster_order[2]: "Regulars",
+}
+people["segment"] = people["cluster"].map(segment_names)
+
+segments = (
+    people.groupby("segment")
+    .agg(
+        customers=("customer_id", "count"),
+        avg_bills=("bills", "mean"),
+        avg_spent=("spent", "mean"),
+    )
+    .sort_values("avg_spent")
+    .round({"avg_bills": 1, "avg_spent": 0})
+)
+
+print("\nTODO 33 - CUSTOMER SEGMENTS")
+print(segments)
+
+
+# TODO 34: One results table for the owner
+results = pd.DataFrame(
+    [
+        ["Linear Regression (bill amount)", f"Rs {error:.0f} error (R2 {r2:.2f})", f"Rs {guess_error:.0f} error"],
+        ["Decision Tree (digital pay)", f"{acc:.2f} accuracy", f"{baseline:.2f} accuracy"],
+        ["Random Forest (digital pay)", f"{acc_forest:.2f} accuracy", f"{baseline:.2f} accuracy"],
+    ],
+    columns=["model", "result", "plain_guess"],
+)
+
+print("\nTODO 34 - MODEL RESULTS SUMMARY")
+print(results.to_string(index=False))
