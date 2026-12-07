@@ -599,4 +599,350 @@ print(f"Weekend share: {weekend_share:.0%}")
 print(f"Digital share: {digital_share:.0%}")
 print(f"Cold & Cough share (Oct-Jan): {cold_season:.0%} vs other months: {cold_rest:.0%}")
 print("\nMedicine revenue:\n", medicine_revenue)
-print("\nMembership summary:\n", members)
+
+# ======================================================================
+# DAY 4 - Machine Learning
+# ======================================================================
+
+# TODO 30: Linear Regression - Predict bill amount
+X_reg = full[["unit_price", "age", "member", "weekend"]]
+y_reg = full["amount"]
+
+X_train_reg, X_test_reg, y_train_reg, y_test_reg = train_test_split(
+    X_reg, y_reg, test_size=0.25, random_state=42
+)
+
+reg = LinearRegression()
+# y = c1(age) + c2(unit_price) + c3(member) + c4(weekend) + c0
+reg.fit(X_train_reg, y_train_reg)
+y_pred_reg = reg.predict(X_test_reg)
+
+r2 = r2_score(y_test_reg, y_pred_reg)
+
+# how well the model predicts than average
+# if r2 score = 1, the model predicts all values correctly
+# < 1, the model predcits few things correctly better than average
+# = 0, < 0, - the model predicts worst than average 
+
+error = mean_absolute_error(y_test_reg, y_pred_reg)
+
+guess = [y_train_reg.mean()] * len(y_test_reg)
+
+
+guess_error = mean_absolute_error(y_test_reg, guess)
+
+print("\nTODO 30 - LINEAR REGRESSION")
+print(f"R2 Score: {r2:.2f}")
+print(f"Model Error: Rs {error:.2f}")
+print(f"Plain Guess Error: Rs {guess_error:.2f}")
+
+
+# TODO 31: Decision Tree - Will the customer pay digitally?
+X_clf = full[["age", "amount", "member", "weekend"]]
+y_clf = full["digital"]
+
+X_train_clf, X_test_clf, y_train_clf, y_test_clf = train_test_split(
+    X_clf, y_clf, test_size=0.25, random_state=42
+)
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+tree.fit(X_train_clf, y_train_clf)
+y_pred_tree = tree.predict(X_test_clf)
+
+acc = accuracy_score(y_test_clf, y_pred_tree)
+# correct prediction / total prediction
+
+# baseline accuracy (always predict the most common class) 
+# if digital is more than 50% of the time, then baseline is digital, else baseline is not digital
+mean = y_test_clf.mean()
+baseline = max(mean, 1 - mean)
+
+
+cm = confusion_matrix(y_test_clf, y_pred_tree)
+"""
+         | predict 0 | predict 1 |
+actual 0 |  25       | 5         |
+acutal 1 |  10       | 60        |
+"""
+
+
+print("\nTODO 31 - DECISION TREE")
+print(f"Accuracy: {acc:.2f} | Baseline: {baseline:.2f}")
+print("Confusion Matrix:\n", cm)
+
+
+# TODO 32: Random Forest - Stronger model on the same question
+forest = RandomForestClassifier(n_estimators=100, max_depth=4, random_state=42)
+forest.fit(X_train_clf, y_train_clf)
+y_pred_forest = forest.predict(X_test_clf)
+
+acc_forest = accuracy_score(y_test_clf, y_pred_forest)
+importance = pd.Series(forest.feature_importances_, index=X_clf.columns).sort_values(ascending=False).round(2)
+
+print("\nTODO 32 - RANDOM FOREST")
+print(f"Forest Accuracy: {acc_forest:.2f} | Tree Accuracy: {acc:.2f} | Baseline: {baseline:.2f}")
+print("Feature Importance:\n", importance)
+
+
+# TODO 33: K-Means Clustering - Find the customer groups
+people = (
+    full.groupby("customer_id")
+    .agg(
+        bills=("bill_id", "count"),
+        quantity=("quantity", "sum"),
+        spent=("amount", "sum"),
+    )
+    .reset_index()
+)
+
+print(people.head())
+scaler = StandardScaler()
+people_scaled = scaler.fit_transform(people[["bills", "quantity", "spent"]])
+
+print("\nScaled data (first 5 rows):\n", people_scaled[:5])
+
+
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
+people["cluster"] = kmeans.fit_predict(people_scaled)
+
+print(people.head())
+
+# Sort clusters by average
+#  spend (lowest -> highest) and map names
+cluster_order = people.groupby("cluster")["spent"].mean().sort_values().index.tolist()
+segment_names = {
+    cluster_order[0]: "Occasional",
+    cluster_order[1]: "Steady",
+    cluster_order[2]: "Regulars",
+}
+people["segment"] = people["cluster"].map(segment_names)
+
+segments = (
+    people.groupby("segment")
+    .agg(
+        customers=("customer_id", "count"),
+        avg_bills=("bills", "mean"),
+        avg_spent=("spent", "mean"),
+    )
+    .sort_values("avg_spent")
+    .round({"avg_bills": 1, "avg_spent": 0})
+)
+
+print("\nTODO 33 - CUSTOMER SEGMENTS")
+print(segments)
+
+
+# TODO 34: One results table for the owner
+results = pd.DataFrame(
+    [
+        ["Linear Regression (bill amount)", f"Rs {error:.0f} error (R2 {r2:.2f})", f"Rs {guess_error:.0f} error"],
+        ["Decision Tree (digital pay)", f"{acc:.2f} accuracy", f"{baseline:.2f} accuracy"],
+        ["Random Forest (digital pay)", f"{acc_forest:.2f} accuracy", f"{baseline:.2f} accuracy"],
+    ],
+    columns=["model", "result", "plain_guess"],
+)
+
+print("\nTODO 34 - MODEL RESULTS SUMMARY")
+print(results.to_string(index=False))
+
+# ======================================================================
+# DAY 5 - GenAI and Verification
+# ======================================================================
+
+# TODO 35: Hide 10-digit numbers in text
+def mask_text(text):
+    words = str(text).split()
+    masked_words = []
+    for w in words:
+        clean_w = w.strip(".,!?;:")
+        if len(clean_w) == 10 and clean_w.isdigit():
+            w = w.replace(clean_w, "XXXXXXXXXX")
+        masked_words.append(w)
+    return " ".join(masked_words)
+
+
+# TODO 36: Prompt builder
+def build_prompt(role, task, context, data, output_format, limits):
+    return (
+        f"ROLE: {role}\n"
+        f"TASK: {task}\n"
+        f"CONTEXT: {context}\n"
+        f"DATA:\n{data}\n"
+        f"FORMAT: {output_format}\n"
+        f"LIMITS: {limits}"
+    )
+
+
+# TODO 37: Switch and sender
+USE_API = False
+
+def ask_llm(prompt, pasted_reply=""):
+    if not USE_API:
+        print("\n--- COPY THIS PROMPT TO CHATBOT ---")
+        print(prompt)
+        print("-----------------------------------\n")
+        return pasted_reply
+    else:
+        from openai import OpenAI
+        client = OpenAI()
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+        )
+        return response.choices[0].message.content
+
+
+# TODO 38: Job 1 - What do customers complain about?
+safe_reviews = reviews["review_text"].apply(mask_text)
+reviews_block = "\n".join(safe_reviews)
+
+prompt_complaints = build_prompt(
+    role="Data analyst for CarePlus Pharmacy",
+    task="Count customer complaints by theme across all reviews.",
+    context="CarePlus Pharmacy customer feedback from 2025.",
+    data=reviews_block,
+    output_format="One line per theme: stock, billing, delivery, price (with exact counts).",
+    limits="Use ONLY the provided reviews. Do not invent or estimate numbers.",
+)
+
+# Paste the chatbot's response inside the triple quotes below after running once
+complaints_reply = """stock: 8
+billing: 6
+delivery: 5
+price: 3"""
+
+ai_response = ask_llm(prompt_complaints, complaints_reply)
+
+# Lazy one-liner prompt for comparison
+lazy_prompt = f"Summarize these reviews:\n{reviews_block}"
+print("AI Structured Reply:\n", ai_response)
+
+
+# TODO 39: Check the AI against the data
+unhappy = round((reviews["rating"] <= 2).mean() * 100)
+
+lower_text = safe_reviews.str.lower()
+stock = int(lower_text.str.contains("stock").sum())
+billing = int(lower_text.str.contains("queue|waited|bill").sum())
+delivery = int(lower_text.str.contains("delivery").sum())
+price = int(lower_text.str.contains("costlier|prices").sum())
+
+verification_df = pd.DataFrame(
+    {
+        "Metric": ["Unhappy (%)", "Stock", "Billing", "Delivery", "Price"],
+        "Pandas_Ground_Truth": [f"{unhappy}%", stock, billing, delivery, price],
+    }
+)
+
+print("\nTODO 39 - DATA VERIFICATION (THE DATA DECIDES)")
+print(verification_df.to_string(index=False))
+# TODO 40: Job 2 - One SMS for each customer group
+pasted_sms = {
+    "Occasional": "CarePlus Pharmacy: Stay healthy! Enjoy 10% off on all vitamins this week and free home delivery on orders above Rs 500. Visit us soon!",
+    "Steady": "CarePlus Pharmacy: Thank you for shopping with us! Get 10% off on vitamins plus free home delivery on orders above Rs 500 on your next visit.",
+    "Regulars": "CarePlus Pharmacy: As a valued regular, enjoy 10% off on vitamins and free home delivery above Rs 500. Thank you for trusting us!",
+}
+
+sms = {}
+print("\nTODO 40 - CUSTOMER GROUP SMS MESSAGES")
+
+for seg_name, row in segments.iterrows():
+    prompt_sms = build_prompt(
+        role="Marketing manager at CarePlus Pharmacy",
+        task=f"Write one short promotional SMS for the {seg_name} customer group.",
+        context=f"{seg_name} customers buy an average of {row['avg_bills']} times a year and spend Rs {row['avg_spent']:.0f} on average.",
+        data=f"Segment: {seg_name}, Avg Bills: {row['avg_bills']}, Avg Spend: Rs {row['avg_spent']:.0f}",
+        output_format="A single plain-text SMS message.",
+        limits="Maximum 160 characters. Only offer 10% off on vitamins and free home delivery above Rs 500. No phone numbers, no medical advice, and no other promises.",
+    )
+
+    msg = ask_llm(prompt_sms, pasted_sms.get(seg_name, ""))
+    sms[seg_name] = msg
+
+    length_status = "OK" if len(msg) <= 160 else f"TOO LONG ({len(msg)} chars)"
+    print(f"[{seg_name}] ({len(msg)} chars - {length_status}): {msg}")
+
+
+# TODO 41: Job 3 - Reply to an unhappy customer
+out_of_stock_mask = safe_reviews.str.lower().str.contains("out of stock")
+worst = safe_reviews[out_of_stock_mask].iloc[0]
+
+prompt_reply = build_prompt(
+    role="Polite store manager at CarePlus Pharmacy",
+    task="Write a polite 3-sentence reply to this customer's out-of-stock complaint.",
+    context="A customer left a review complaining that an item was out of stock.",
+    data=worst,
+    output_format="Exactly three sentences: 1) say sorry, 2) say what we will do to fix stock, 3) invite the customer to visit again.",
+    limits="Be polite and empathetic. Do NOT promise a refund or any unauthorized discount.",
+)
+
+pasted_reply = (
+    "We sincerely apologize for the inconvenience caused by the item being out of stock during your visit. "
+    "We are updating our inventory tracking to reorder fast-moving medicines earlier so shelves stay stocked. "
+    "We warmly invite you to visit CarePlus Pharmacy again soon so we can serve you better."
+)
+
+reply = ask_llm(prompt_reply, pasted_reply)
+
+print("\nTODO 41 - COMPLAINT & MANAGER REPLY")
+print("Customer Complaint:", worst)
+print("Manager Reply:", reply)
+
+
+# TODO 42: The owner's memo
+quiet_medicine = medicine_revenue.idxmin()
+quiet_medicine_rev = int(medicine_revenue.min())
+
+top_3_months = by_month.sort_values(ascending=False).head(3).index.tolist()
+month_names = {
+    1: "January", 2: "February", 3: "March", 4: "April",
+    5: "May", 6: "June", 7: "July", 8: "August",
+    9: "September", 10: "October", 11: "November", 12: "December",
+}
+months = ", ".join(month_names[m] for m in sorted(top_3_months))
+
+memo = f"""CAREPLUS PHARMACY - OWNER'S SUMMARY MEMO (2025)
+===================================================
+
+1. VERIFIED REVENUE SUMMARY
+- Trusted Revenue (Python = SQL = pandas): Rs {pandas_total:,} across {len(bills_clean)} verified bills
+- Raw Notebook Figure: Rs {int(raw_total):,} (overstated by Rs {int(raw_total) - pandas_total:,} due to 6 duplicate bills)
+
+2. THREE DECISIONS BACKED BY DATA
+- Decision 1 (Fix First - Operations & Inventory):
+  Customer reviews show {stock} complaints about missing stock and {billing} complaints about billing queues.
+  Action: Re-order fast-moving medicines earlier and open a second billing counter during peak evening hours.
+
+- Decision 2 (Stock for the Season & Peak Days):
+  Cold and Cough medicines account for {cold_season:.0%} of bills from October to January (vs. {cold_rest:.0%} in other months), and weekends carry {weekend_share:.0%} of all bills. Our busiest months are {months}. Meanwhile, {quiet_medicine} earned only Rs {quiet_medicine_rev:,} all year.
+  Action: Stock up on Cold and Cough lines before October, add weekend counter staff, and reduce excess {quiet_medicine} stock.
+
+- Decision 3 (Grow the CarePlus Card):
+  CarePlus Card members shop {members.loc['Yes', 'bills_per_customer']:.1f} times per year compared to {members.loc['No', 'bills_per_customer']:.1f} times for non-members.
+  Action: Actively offer CarePlus Card sign-ups at the billing counter.
+
+3. NOTE ON PREDICTIVE MODELS
+- Our bill amount estimator (typical error Rs {error:.0f}) and digital payment classifier ({acc:.0%} accuracy) are helpful planning hints based on 400 bills, not guaranteed facts.
+"""
+
+memo_path = os.path.join("output", "owner_memo.txt")
+with open(memo_path, "w", encoding="utf-8") as f:
+    f.write(memo)
+
+print("\nTODO 42 - OWNER MEMO SAVED")
+print(memo)
+
+
+# TODO 43: The last check
+required_files = [
+    "charts/fig1_category.png",
+    "charts/fig2_month.png",
+    "charts/fig3_weekday.png",
+    "charts/fig4_payment.png",
+    "output/owner_memo.txt",
+]
+
+print("\nTODO 43 - FINAL FILE CHECK")
+for filepath in required_files:
+    status = "done" if os.path.exists(filepath) else "MISSING"
+    print(f"{filepath}: {status}")
