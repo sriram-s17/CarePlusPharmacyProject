@@ -618,8 +618,17 @@ reg.fit(X_train_reg, y_train_reg)
 y_pred_reg = reg.predict(X_test_reg)
 
 r2 = r2_score(y_test_reg, y_pred_reg)
+
+# how well the model predicts than average
+# if r2 score = 1, the model predicts all values correctly
+# < 1, the model predcits few things correctly better than average
+# = 0, < 0, - the model predicts worst than average 
+
 error = mean_absolute_error(y_test_reg, y_pred_reg)
+
 guess = [y_train_reg.mean()] * len(y_test_reg)
+
+
 guess_error = mean_absolute_error(y_test_reg, guess)
 
 print("\nTODO 30 - LINEAR REGRESSION")
