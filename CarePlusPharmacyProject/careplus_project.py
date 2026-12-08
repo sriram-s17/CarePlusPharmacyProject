@@ -21,7 +21,7 @@ CarePlus_Agenda.txt is your day-by-day brief: what each day is about and the nam
 # Standard library
 import csv
 import os
-import sqlite3
+import sqlite3 # version 3
 
 # Data manipulation
 import pandas as pd
@@ -33,13 +33,13 @@ import matplotlib.pyplot as plt
 
 
 # Machine learning - Models
-from sklearn.cluster import KMeans
-from sklearn.linear_model import LinearRegression
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.cluster import KMeans # group customers
+from sklearn.linear_model import LinearRegression # predict bill amount
+from sklearn.tree import DecisionTreeClassifier # predict digital pay or cash
+from sklearn.ensemble import RandomForestClassifier # predict digital pay or cash (stronger than decision tree)
 
 # Machine learning - Preprocessing
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import StandardScaler # scaling quantity, price
 
 # Machine learning - Data splitting
 from sklearn.model_selection import train_test_split
@@ -56,6 +56,8 @@ from sklearn.metrics import (
 #         and delete old careplus_raw.db / careplus.db files so every run starts fresh.
 
 # Get the directory where this Python script is located
+# abspath - C:\Project\CarePlusPharmacyProject\careplus_project.py
+# dirname - C:\Project\CarePlusPharmacyProject
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Change the current working directory to the script's directory
@@ -66,14 +68,14 @@ folders = ["clean", "charts", "output"]
 
 for folder in folders:
     if not os.path.exists(folder):
-        os.makedirs(folder)
+        os.makedirs(folder) # create folder
 
 # Remove old database files to start fresh
 database_files = ["careplus.db", "careplus_raw.db"]
 
 for db_file in database_files:
     if os.path.exists(db_file):
-        os.remove(db_file)
+        os.remove(db_file) # delete file
 
 # ======================================================================
 # DAY 1 - IT Foundation + Python
@@ -89,6 +91,7 @@ for db_file in database_files:
 # In class (by hand): copy data/ to a backup folder and make it read-only; open bills.csv in Excel:
 # sort, filter, SUM(amount), pivot payment_mode. Look for the 4 problems by eye.
 
+# listdir = ['backup', 'medicines.csv', 'customers.csv', 'bills.csv', 'reviews.csv']
 files = sorted(os.listdir("data"))
 print(files)
 
@@ -106,7 +109,7 @@ name = "Arjun"
 subtotal = unit_price * quantity
 
 print(f"{name} bought {quantity} packs of Vitamin C Tablets at {venue}. Total bill: ₹{subtotal}")
-
+# output: Arjun bought 2 packs of Vitamin C Tablets at CarePlus. Total bill: ₹300
 
 # %%
 # ---- d1_decisions (if / for / while) ----
@@ -145,12 +148,15 @@ cart = [
     ("Pain Relief Tablets", 45, 2),
     ("Vitamin C Tablets", 150, 1)
 ]
+# cart[0] => ("Pain Relief Tablets", 45, 2)
+# cart[0][1] => 45
 
 # Dictionary
 prices = {
     "Pain Relief Tablets": 45,
     "Vitamin C Tablets": 150
 }
+# prices["Pain Relief Tablets"]  # 45
 
 # Set
 categories = {
@@ -158,9 +164,12 @@ categories = {
     "Vitamins",
     "Pain and Fever"
 }
+# categories = {pain and fever, vitamins}  # duplicates removed
+
 
 # List comprehension
 expensive = [medicine for medicine, price in prices.items() if price > 100]
+# expensive => ['Vitamin C Tablets']
 
 # Print results
 print("Cart:", cart)
@@ -211,7 +220,8 @@ python_total = 0
 seen_ids = set()
 
 with open("data/bills.csv") as file:
-    reader = csv.DictReader(file)
+    # dictreader = [{"bill_id": "1", "amount": "100"}, {"bill_id": "2", "amount": "200"}]
+    reader = csv.DictReader(file) 
     for row in reader:
         amount = float(row["amount"])
         bill_id = row["bill_id"]
