@@ -1,0 +1,74 @@
+TODO 30 - regression: predict the bill amount
+  Today you ask what the clean data can predict. The first question is a number: how much will a
+  bill be? Use the table full from Day 3. The inputs (features) are unit_price, age, member and
+  weekend, and the thing to predict (the target) is amount. Split the data into a training part
+  and a test part, keeping 25 percent for testing and using random_state 42 so every team gets
+  the same split. Train a LinearRegression model on the training part, let it predict the test
+  part, and then declare three numbers: r2 (how much of the ups and downs in amount the model
+  explains, where 1 is perfect), error (the typical mistake in rupees, called the mean absolute
+  error) and guess (the typical mistake in rupees if you always guessed the average amount). Print
+  all three. You should get R2 0.60, an error of about Rs 77 and a guess error of about Rs 108.
+  The model is only useful because its error is smaller than the plain guess. train_test_split,
+  LinearRegression with fit and predict, r2_score and mean_absolute_error are the tools. For the
+  guess, give mean_absolute_error a list that repeats the training average once for every test
+  row.
+
+TODO 31 - decision tree: will the customer pay digitally?
+  The second question is a yes or no: will this customer pay digitally (GPay or Card) or in cash? 
+  The target is the digital column (1 for GPay or Card, 0 for Cash). The inputs are age, amount,
+  member and weekend. Split the data again with 25 percent for testing and random_state 42, then
+  train a DecisionTreeClassifier with max_depth 3 and random_state 42, which limits the tree to
+  three questions in a row so it stays simple. Declare acc (the accuracy on the test part) and
+  baseline (the accuracy you would get by always guessing the more common answer). Print the
+  accuracy, the baseline and the confusion matrix, a small table that shows how many cash and
+  digital customers the model got right and wrong. You should get an accuracy of 0.75 against a
+  baseline of 0.67. Read the confusion matrix row by row: the first row is the real cash
+  customers and the second row is the real digital customers, and the columns are what the model
+  guessed. The tree finds the digital customers well but misses many cash customers, which is a
+  good thing to say out loud. DecisionTreeClassifier, accuracy_score and confusion_matrix are the
+  tools; the baseline is the larger of the share of 1s and the share of 0s in the test target.
+
+TODO 32 - random forest: a stronger model on the same question                                        
+  Keep the same inputs, the same target and the same split as the decision tree, so the
+  comparison is fair. Train a RandomForestClassifier with n_estimators 100, max_depth 4 and
+  random_state 42. A forest is many trees that each vote, and the majority wins. Declare
+  acc_forest (its accuracy) and importance (how much each input mattered, as a Series with the
+  biggest first), and print them. Compare the forest with the tree and with the baseline. You
+  should get an accuracy of 0.78, against 0.75 for the tree and 0.67 for the baseline, and age
+  should come out as the most important input, then amount, then member and weekend. The
+  feature_importances_ attribute of the trained forest holds the importance numbers; put them in
+  a pandas Series with the input names as the index, sort it from the biggest and round it to two
+  decimals. Think about what the importance tells the owner: older customers are less likely to
+  pay digitally.
+
+TODO 33 - clustering: find the customer groups
+  The third question has no right answer to check against: which kinds of customers do we have?
+  Build a table called people with one row for each customer and three numbers: bills (how many
+  bills the customer has), quantity (the total packs bought) and spent (the total amount). Scale
+  the numbers with StandardScaler so that spent, which is in the hundreds and thousands, does not
+  drown out bills, which is a small number. Then ask KMeans (n_clusters 3, n_init 10, random_state
+  42) to put the customers into 3 groups. The groups come back as 0, 1 and 2 with no meaning, so
+  name them yourself by average spend: the lowest is Occasional, the middle is Steady and the
+  highest is Regulars, and store the name in a column called segment. Declare segments, a table
+  with the number of customers, the average bills and the average spent for each segment, lowest
+  spend first, and print it. You should get 60 Occasional customers (about 2 bills, Rs 354), 33
+  Steady customers (about 4.5 bills, Rs 991) and 16 Regulars (about 8 bills, Rs 1868). groupby with
+  agg builds the people table, fit_transform scales it, fit_predict gives the group numbers, and
+  sorting the groups by their average spend lets you map the numbers to the three names. These
+  three groups are used again on Day 5 to write one SMS for each.
+
+TODO 34 - one results table for the owner
+  Put the results of the three models that can be scored into one small table called results,
+  with one row for each model (regression, decision tree and random forest) and three columns:
+  model, result and plain guess (the baseline). The regression row shows its typical error in
+  rupees next to the error of the plain guess, and the two classification rows show their accuracy
+  next to the baseline accuracy. Print it. K-Means has no row because it only finds groups and
+  there is nothing to score it against. The table is what you will explain to the owner in simple
+  words on Day 5, so write one sentence for each row, for example that the amount estimate is
+  better than guessing but only a hint. pd.DataFrame with a list of rows and a list of column
+  names builds the table, and to_string(index=False) prints it neatly.
+
+Done for today when: all four models run, every model is compared with its plain guess, you have
+named the three customer groups in your own words, and you can explain each model in one simple
+sentence that the pharmacy owner would understand. Remember that this is only 400 made-up bills,
+so these results are hints for learning, not facts about a real pharmacy.

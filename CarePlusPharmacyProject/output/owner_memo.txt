@@ -1,0 +1,46 @@
+
+CAREPLUS PHARMACY - OWNER'S BUSINESS MEMO
+
+1. TRUSTWORTHY REVENUE
+
+The verified revenue is Rs 83,825 from 400 bills.
+The original notebook figure was Rs 85,345.
+The difference is due to duplicate bill records and data errors.
+The cleaned revenue should be used for business decisions.
+
+2. BUSINESS DECISIONS
+
+Decision 1 - Improve stock availability and billing service
+
+Customer reviews show 6 stock-related complaints and
+6 billing-related complaints.
+The pharmacy should prioritize checking stock availability
+and reducing waiting time at the billing counter.
+
+Decision 2 - Plan seasonal stock carefully
+
+Cold and Cough medicines account for approximately 50 percent
+of bills during October to January, compared with 30 percent
+during the other months.
+The weekend share of bills is approximately 33 percent.
+The busiest months are November, October, July.
+The weakest-selling medicine is Antiseptic Cream.
+The pharmacy should prepare seasonal stock in advance and
+review the inventory of slow-moving medicines.
+
+Decision 3 - Grow CarePlus Card membership
+
+Members make approximately 5.7 purchases per year,
+compared with 2.7 purchases by non-members.
+The pharmacy should encourage more customers to join the
+CarePlus Card programme through suitable membership benefits.
+
+3. MODEL RELIABILITY
+
+The bill amount estimator has a typical error of approximately
+Rs 77, and the cash or digital payment classifier is about
+75 percent accurate. These model results are useful hints,
+not guaranteed facts, and should not be treated as certain
+predictions for every customer or transaction.
+
+Prepared using verified cleaned pharmacy data.

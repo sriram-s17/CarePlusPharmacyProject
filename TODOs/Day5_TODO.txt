@@ -1,0 +1,103 @@
+TODO 35 - hide numbers in text: mask_text
+  A review can contain a phone number inside a sentence. Write a function that takes any text and
+  gives it back with every 10-digit number hidden. Replace every 10-digit number with XXXXXXXXXX,
+  so 'Call me on 0000557549 please' becomes 'Call me on XXXXXXXXXX please'. Shorter numbers, such
+  as the 25 in 'Waited 25 minutes', must stay as they are. This is different from mask_phone on
+  Day 2: mask_phone hides part of one phone number you already have, while mask_text has to find
+  the number anywhere inside a sentence and hide all of it. You can split the text into words and
+  check each word (after removing a full stop or comma around it) for exactly 10 characters that
+  are all digits, or look for ten digits in a row with a pattern such as \d{10}. Join the words
+  back together with spaces.
+
+TODO 36 - the prompt builder: build_prompt
+  A good prompt has a few labelled parts. Write a function that takes a role, a task, some
+  context, the data, the wanted output format and some limits, and gives back one prompt text that
+  has all of them clearly labelled. It takes six things: role, task, context, data, output_format
+  and limits. The prompt it gives back labels each part (ROLE, TASK, CONTEXT, DATA, FORMAT and
+  LIMITS) followed by its content, with each label starting on its own line, and the data placed
+  on the lines under DATA. An f-string with \n for a new line is the simplest way to build it.
+
+TODO 37 - the switch and the sender: USE_API and ask_llm
+  Create the switch (USE_API, off by default) and a function that takes a prompt and, optionally,
+  the answer you pasted from a chatbot. With the switch off it shows the prompt so you can copy it
+  and gives back the answer you pasted. With the switch on it sends the prompt to the OpenAI
+  library and gives back the model's answer. (The "on" part is optional and needs a key.) USE_API
+  starts as False. ask_llm takes the prompt and, optionally, your pasted answer: with the switch
+  off it prints the prompt and hands back the pasted answer; with it on, it calls the OpenAI chat
+  API using whatever model your trainer names and returns the reply text. The rest of your program
+  works the same whichever way the switch is set, which is why we keep it in one function.
+
+TODO 38 - job 1: what do customers complain about?
+  Hide the phone numbers in all the review_text values (safe_reviews), then build a prompt
+  (prompt_complaints) that asks the AI to count the complaints by theme. Send ALL the reviews, not
+  a sample. Run it, copy the prompt into a chatbot, paste the answer back in as complaints_reply
+  and run again. Try a lazy one-line prompt too and compare the answers: what did the extra
+  structure buy you? safe_reviews is every review_text after hiding phone numbers (30 reviews).
+  prompt_complaints should carry all of them, one per line, and ask for a count by theme (stock,
+  billing, delivery, price), one line per theme. Tell the AI to use only these reviews and not to
+  invent numbers. complaints_reply stays empty until you paste the chatbot answer. For the lazy
+  try, just ask something like: Summarize these reviews. Comparing the lazy one-liner against the
+  structured prompt is the actual lesson here.
+
+TODO 39 - check the AI against the data
+  Work out the same things yourselves with pandas, from the rating and review_text columns: the
+  share of unhappy reviews (unhappy), and how many reviews are about stock, billing, delivery and
+  price (stock, billing, delivery, price). Put the AI's answer and your own numbers next to each
+  other. Where they disagree, whose number goes in the memo? unhappy is the percentage of reviews
+  rated 1 or 2 stars, rounded to a whole number. stock, billing, delivery and price are counts of
+  reviews whose text mentions that theme, ignoring capitals: stock for the word stock; queue,
+  waited or bill for billing; delivery for delivery; and costlier or prices for price. Read a few
+  reviews first and settle on your keywords. You should get 60 percent unhappy, stock 6, billing
+  6, delivery 5 and price 3. Make the text lower case once, then use .str.contains() for each
+  theme; a bar between words (such as queue|waited|bill) means "or". Print the AI's answer and
+  your numbers side by side. The data decides, not the AI.
+
+TODO 40 - job 2: one SMS for each customer group
+  Using the groups from Day 4 (segments), write one short SMS for each group. Loop over the
+  groups, build a prompt for each using that group's avg_bills and avg_spent, paste the chatbot's
+  answers into a dictionary (pasted_sms) and collect the final messages in sms. Check each message
+  is short enough for an SMS and has no phone number and no promise we can't keep. One short SMS
+  each for Occasional, Steady and Regulars. pasted_sms holds what you pasted, per segment, and sms
+  the checked final messages. The only offers you may use are 10 percent off on vitamins and free
+  home delivery above Rs 500. Keep each one within 160 characters, with no phone number, no
+  medical advice and no other promise, and print each message with a note saying whether its
+  length is OK. Put the group's real figures (how many times a year they buy and how much they
+  spend) in the CONTEXT of the prompt, so the message fits that group.
+
+TODO 41 - job 3: reply to an unhappy customer
+  Pick the out-of-stock complaint (worst), ask the AI for a polite reply (prompt_reply) and keep
+  the answer in reply. Read it as the owner would: would you send it? worst is the first review
+  that mentions "out of stock", with its phone number hidden before it goes into the prompt.
+  Ask for a polite reply of three sentences: say sorry, say what we will do, and invite the
+  customer to visit again. Add a limit that the reply must not promise a refund. reply is the
+  answer you paste back. Print the complaint and the reply together.
+
+TODO 42 - the owner's memo
+  The owner wants one page, not code. Write memo (and save it in the output folder) with: the
+  revenue he can trust and what his notebook said, and three decisions backed by YOUR verified
+  numbers: what to fix first, how to stock for the season and how to grow the CarePlus Card. Add
+  one honest line about how much to trust the models. You will need quiet_medicine (the weakest
+  medicine) and months (the busiest months) on the way. quiet_medicine is the medicine with the
+  lowest revenue (Antiseptic Cream, Rs 2,420) and months are the 3 busiest months by number of
+  bills (July, October and November). Save the memo as output/owner_memo.txt, about a page: the
+  trusted revenue (pandas_total, Rs 83,825 from 400 bills) next to the notebook figure (raw_total,
+  Rs 85,345); decision 1 with the stock and billing complaint counts from your own numbers (6 and
+  6), not the AI's; decision 2 with the Cold and Cough share in October to January against the
+  other months (50 percent against 30 percent), the weekend share (33 percent), the busiest
+  months and the quietest medicine; decision 3 with the bills per member against non-members (5.7
+  against 2.7); and one line saying that the amount estimator (typical error Rs 77) and the
+  cash or digital guess (75 percent right) are hints, not facts. A plain text string built with an
+  f-string and saved with open(path, 'w') is enough; the owner cares about clarity, not
+  formatting.
+
+TODO 43 - the last check
+  Confirm that the four charts and the memo file really exist. Look for the four chart files
+  (charts/fig1_category.png, charts/fig2_month.png, charts/fig3_weekday.png,
+  charts/fig4_payment.png) and output/owner_memo.txt, and print done or MISSING for each.
+  os.path.exists() on each of the four chart files and the memo file is the whole check. Then
+  show your trainer: the three totals line, the 4 charts, the 3 SMS messages and the memo.
+
+Done for today when: the memo is saved, you have three SMS messages and one reply, your prompt log
+shows at least four attempts with what was wrong and how you improved each one, you can say where
+the AI and your own numbers disagreed, and every member of the team can explain one part of the
+project in the demo.

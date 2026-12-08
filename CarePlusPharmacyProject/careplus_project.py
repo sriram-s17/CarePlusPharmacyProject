@@ -599,7 +599,6 @@ print(f"Weekend share: {weekend_share:.0%}")
 print(f"Digital share: {digital_share:.0%}")
 print(f"Cold & Cough share (Oct-Jan): {cold_season:.0%} vs other months: {cold_rest:.0%}")
 print("\nMedicine revenue:\n", medicine_revenue)
-print("\nMembership summary:\n", members)
 
 # ======================================================================
 # DAY 4 - Machine Learning
@@ -614,12 +613,32 @@ X_train_reg, X_test_reg, y_train_reg, y_test_reg = train_test_split(
 )
 
 reg = LinearRegression()
+# y = c1(age) + c2(unit_price) + c3(member) + c4(weekend) + c0
+# y = c1(age) + c2(unit_price) + c3(member) + c4(weekend) + c0
 reg.fit(X_train_reg, y_train_reg)
 y_pred_reg = reg.predict(X_test_reg)
 
 r2 = r2_score(y_test_reg, y_pred_reg)
+
+# how well the model predicts than average
+# if r2 score = 1, the model predicts all values correctly
+# < 1, the model predcits few things correctly better than average
+# = 0, < 0, - the model predicts worst than average 
+
+
+# how well the model predicts than average
+# if r2 score = 1, the model predicts all values correctly
+# < 1, the model predcits few things correctly better than average
+# = 0, < 0, - the model predicts worst than average 
+
 error = mean_absolute_error(y_test_reg, y_pred_reg)
+
+
 guess = [y_train_reg.mean()] * len(y_test_reg)
+
+
+
+
 guess_error = mean_absolute_error(y_test_reg, guess)
 
 print("\nTODO 30 - LINEAR REGRESSION")
@@ -629,7 +648,8 @@ print(f"Plain Guess Error: Rs {guess_error:.2f}")
 
 
 # TODO 31: Decision Tree - Will the customer pay digitally?
-X_clf = full[["age", "amount", "member", "weekend"]]
+from sklearn.tree import export_text
+X_clf = full[["age", "amount", "member", "weekend"]]  
 y_clf = full["digital"]
 
 X_train_clf, X_test_clf, y_train_clf, y_test_clf = train_test_split(
@@ -637,12 +657,47 @@ X_train_clf, X_test_clf, y_train_clf, y_test_clf = train_test_split(
 )
 
 tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+# random state - tell the which column to take when creating branch if entropy is same
+
 tree.fit(X_train_clf, y_train_clf)
+
+print(export_text(tree, feature_names=list(X_clf.columns)))
+
+
 y_pred_tree = tree.predict(X_test_clf)
 
+
+
 acc = accuracy_score(y_test_clf, y_pred_tree)
-baseline = max(y_test_clf.mean(), 1 - y_test_clf.mean())
+# correct prediction / total prediction
+
+# baseline accuracy (always predict the most common class) 
+# if digital is more than 50% of the time, then baseline is digital, else baseline is not digital
+mean = y_test_clf.mean()
+baseline = max(mean, 1 - mean)
+
+
+# correct prediction / total prediction
+
+# baseline accuracy (always predict the most common class) 
+# if digital is more than 50% of the time, then baseline is digital, else baseline is not digital
+mean = y_test_clf.mean()
+baseline = max(mean, 1 - mean)
+
+
 cm = confusion_matrix(y_test_clf, y_pred_tree)
+"""
+         | predict 0 | predict 1 |
+actual 0 |  25       | 5         |
+acutal 1 |  10       | 60        |
+"""
+
+"""
+         | predict 0 | predict 1 |
+actual 0 |  25       | 5         |
+acutal 1 |  10       | 60        |
+"""
+
 
 print("\nTODO 31 - DECISION TREE")
 print(f"Accuracy: {acc:.2f} | Baseline: {baseline:.2f}")
@@ -673,13 +728,28 @@ people = (
     .reset_index()
 )
 
+print(people.head())
+print(people.head())
 scaler = StandardScaler()
 people_scaled = scaler.fit_transform(people[["bills", "quantity", "spent"]])
+
+print("\nScaled data (first 5 rows):\n", people_scaled[:5])
+
+
+print("\nScaled data (first 5 rows):\n", people_scaled[:5])
+
 
 kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
 people["cluster"] = kmeans.fit_predict(people_scaled)
 
-# Sort clusters by average spend (lowest -> highest) and map names
+print(people.head())
+
+# Sort clusters by average
+#  spend (lowest -> highest) and map names
+print(people.head())
+
+# Sort clusters by average
+#  spend (lowest -> highest) and map names
 cluster_order = people.groupby("cluster")["spent"].mean().sort_values().index.tolist()
 segment_names = {
     cluster_order[0]: "Occasional",
@@ -715,3 +785,292 @@ results = pd.DataFrame(
 
 print("\nTODO 34 - MODEL RESULTS SUMMARY")
 print(results.to_string(index=False))
+
+# ======================================================================
+# DAY 5 - GenAI and Verification
+# ======================================================================
+
+
+# TODO 35 - Hide phone numbers in text
+
+#%%
+import re # regular expression (regex)
+
+def mask_text(text):
+    return re.sub(r'\b\d{10}\b', 'XXXXXXXXXX', str(text)) # substitution
+
+
+#%%
+# TODO 36 - Build prompt
+def build_prompt(role, task, context, data, output_format, limits):
+    return (
+        f"ROLE: {role}\n"
+        f"TASK: {task}\n"
+        f"CONTEXT: {context}\n"
+        f"DATA:\n{data}\n"
+        f"FORMAT: {output_format}\n"
+        f"LIMITS: {limits}"
+    )
+
+
+#%%
+# TODO 37 - API switch and ask_llm function
+
+USE_API = False
+
+def ask_llm(prompt, pasted_answer=""):
+    if USE_API:
+        
+        from openai import OpenAI
+        client = OpenAI(
+            api_key=os.environ.get("GROQ_API_KEY"),
+            base_url="https://api.groq.com/openai/v1",
+        )
+
+        response = client.responses.create(
+            input=prompt,
+            model="openai/gpt-oss-20b",
+        )
+        return response.output_text
+
+
+    else:
+        print("\nCopy this prompt into a chatbot:\n")
+        print(prompt)
+
+        return pasted_answer
+
+
+# TODO 38 - What do customers complain about?
+safe_reviews = reviews["review_text"].apply(mask_text)
+reviews_block = "\n".join(safe_reviews)
+
+prompt_complaints = build_prompt(
+    role="Data analyst for CarePlus Pharmacy",
+    task="Count customer complaints by theme across all reviews.",
+    context="CarePlus Pharmacy customer feedback from 2025.",
+    data=reviews_block,
+    output_format="One line per theme: stock, billing, delivery, price (with exact counts).",
+    limits="Use ONLY the provided reviews. Do not invent or estimate numbers.",
+)
+
+# Paste the chatbot's response inside the triple quotes below after running once
+complaints_reply = """stock: 6  
+billing: 6  
+delivery: 5  
+price: 3"""
+
+ai_response = ask_llm(prompt_complaints, complaints_reply)
+
+print("\nAI Complaint Analysis:")
+print(ai_response)
+
+# Lazy one-line prompt for comparison
+lazy_prompt = f"Summarize these reviews:\n{reviews_block}"
+
+lazy_reply = ask_llm(lazy_prompt)
+
+print("\nLazy Prompt:")
+print(lazy_reply)
+
+
+# TODO 39 - Check AI against the data
+
+review_text_lower = reviews["review_text"].fillna("").str.lower()
+
+unhappy = round((reviews["rating"] <= 2).mean() * 100)
+
+stock = review_text_lower.str.contains(r"\bstock\b", regex=True).sum()
+
+billing = review_text_lower.str.contains(
+    r"queue|waited|bill", regex=True
+).sum()
+
+delivery = review_text_lower.str.contains(
+    r"\bdelivery\b", regex=True
+).sum()
+
+price = review_text_lower.str.contains(
+    r"costlier|prices", regex=True
+).sum()
+
+verified_results = {
+    "Unhappy reviews (%)": unhappy,
+    "Stock complaints": stock,
+    "Billing complaints": billing,
+    "Delivery complaints": delivery,
+    "Price complaints": price
+}
+
+print("\nAI Answer:")
+print(ai_response)
+
+print("\nVerified Pandas Results:")
+for theme, count in verified_results.items():
+    print(f"{theme}: {count}")
+
+
+# TODO 40 - One SMS for each customer group
+
+pasted_sms = {
+    "Occasional": "CarePlus Pharmacy: Stay healthy! Enjoy 10% off on all vitamins this week and free home delivery on orders above Rs 500. Visit us soon!",
+    "Steady": "CarePlus Pharmacy: Thank you for shopping with us! Get 10% off on vitamins plus free home delivery on orders above Rs 500 on your next visit.",
+    "Regulars": "CarePlus Pharmacy: As a valued regular, enjoy 10% off on vitamins and free home delivery above Rs 500. Thank you for trusting us!",
+}
+
+sms = {}
+
+for seg_name, row in segments.iterrows():
+    prompt_sms = build_prompt(
+        role="Marketing manager at CarePlus Pharmacy",
+        task=f"Write one short promotional SMS for the {seg_name} customer group.",
+        context=f"{seg_name} customers buy an average of {row['avg_bills']} times a year and spend Rs {row['avg_spent']:.0f} on average.",
+        data=f"Segment: {seg_name}, Avg Bills: {row['avg_bills']}, Avg Spend: Rs {row['avg_spent']:.0f}",
+        output_format="A single plain-text SMS message.",
+        limits="Maximum 160 characters. Only offer 10% off on vitamins and free home delivery above Rs 500. No phone numbers, no medical advice, and no other promises.",
+    )
+
+    msg = ask_llm(prompt_sms, pasted_sms.get(seg_name, ""))
+    sms[seg_name] = msg
+
+    length_status = "OK" if len(msg) <= 160 else f"TOO LONG ({len(msg)} chars)"
+    print(f"[{seg_name}] ({len(msg)} chars - {length_status}): {msg}")
+
+
+# TODO 41 - Reply to an unhappy customer
+
+worst = reviews[
+    reviews["review_text"].str.contains(
+        "out of stock", case=False, na=False
+    )
+].iloc[0]
+
+safe_worst = mask_text(worst["review_text"])
+
+prompt_reply = build_prompt(
+    role="You are a polite customer service representative at CarePlus Pharmacy.",
+    task="Write a response to this unhappy customer.",
+    context="The customer complained about an item being out of stock.",
+    data=safe_worst,
+    output_format=(
+        "Write exactly three sentences: "
+        "say sorry, explain what we will do, "
+        "and invite the customer to visit again."
+    ),
+    limits="Be polite. Do not promise a refund or make unsupported promises."
+)
+
+pasted_reply = (
+    "We sincerely apologize for the inconvenience caused by the item being out of stock during your visit. "
+    "We are updating our inventory tracking to reorder fast-moving medicines earlier so shelves stay stocked. "
+    "We warmly invite you to visit CarePlus Pharmacy again soon so we can serve you better."
+)
+
+reply = ask_llm(prompt_reply, pasted_reply)
+
+print("\nCustomer Complaint:")
+print(safe_worst)
+
+print("\nCustomer Service Reply:")
+print(reply)
+
+
+# TODO 42 - The Owner's Memo
+
+quiet_medicine = (
+    medicine_revenue.idxmin()
+)
+
+months = (
+    full.groupby("month")["bill_id"]
+    .nunique()
+    .sort_values(ascending=False)
+    .head(3)
+    .index.tolist()
+)
+
+month_names = {
+    1: "January", 2: "February", 3: "March",
+    4: "April", 5: "May", 6: "June",
+    7: "July", 8: "August", 9: "September",
+    10: "October", 11: "November", 12: "December"
+}
+
+busiest_months = ", ".join(month_names[m] for m in months)
+
+raw_total = bills["amount"].sum()
+
+memo = f"""
+CAREPLUS PHARMACY - OWNER'S BUSINESS MEMO
+
+1. TRUSTWORTHY REVENUE
+
+The verified revenue is Rs {pandas_total:,.0f} from 400 bills.
+The original notebook figure was Rs {raw_total:,.0f}.
+The difference is due to duplicate bill records and data errors.
+The cleaned revenue should be used for business decisions.
+
+2. BUSINESS DECISIONS
+
+Decision 1 - Improve stock availability and billing service
+
+Customer reviews show {stock} stock-related complaints and
+{billing} billing-related complaints.
+The pharmacy should prioritize checking stock availability
+and reducing waiting time at the billing counter.
+
+Decision 2 - Plan seasonal stock carefully
+
+Cold and Cough medicines account for approximately 50 percent
+of bills during October to January, compared with 30 percent
+during the other months.
+The weekend share of bills is approximately 33 percent.
+The busiest months are {busiest_months}.
+The weakest-selling medicine is {quiet_medicine}.
+The pharmacy should prepare seasonal stock in advance and
+review the inventory of slow-moving medicines.
+
+Decision 3 - Grow CarePlus Card membership
+
+Members make approximately 5.7 purchases per year,
+compared with 2.7 purchases by non-members.
+The pharmacy should encourage more customers to join the
+CarePlus Card programme through suitable membership benefits.
+
+3. MODEL RELIABILITY
+
+The bill amount estimator has a typical error of approximately
+Rs 77, and the cash or digital payment classifier is about
+75 percent accurate. These model results are useful hints,
+not guaranteed facts, and should not be treated as certain
+predictions for every customer or transaction.
+
+Prepared using verified cleaned pharmacy data.
+"""
+
+os.makedirs("output", exist_ok=True)
+
+memo_path = os.path.join("output", "owner_memo.txt")
+
+with open(memo_path, "w", encoding="utf-8") as file:
+    file.write(memo)
+
+print("\nOwner's memo saved successfully.")
+print(memo)
+
+
+# TODO 43 - Final check
+
+required_files = [
+    "charts/fig1_category.png",
+    "charts/fig2_month.png",
+    "charts/fig3_weekday.png",
+    "charts/fig4_payment.png",
+    "output/owner_memo.txt"
+]
+
+print("\nFINAL FILE CHECK")
+
+for file_path in required_files:
+    status = "DONE" if os.path.exists(file_path) else "MISSING"
+    print(f"{file_path}: {status}")
