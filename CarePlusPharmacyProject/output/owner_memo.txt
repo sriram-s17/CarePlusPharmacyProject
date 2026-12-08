@@ -1,46 +1,50 @@
 
-CAREPLUS PHARMACY - OWNER'S BUSINESS MEMO
+CAREPLUS PHARMACY - OWNER'S MEMO
 
-1. TRUSTWORTHY REVENUE
+REVENUE WE CAN TRUST
 
-The verified revenue is Rs 83,825 from 400 bills.
-The original notebook figure was Rs 85,345.
-The difference is due to duplicate bill records and data errors.
-The cleaned revenue should be used for business decisions.
+The cleaned data shows a trusted revenue of Rs 83,825
+from 400 bills. The original notebook showed Rs 85,345.
+The difference is due to duplicate bills in the original data.
+Python, SQL and pandas agree on the cleaned revenue, so Rs 83,825
+is the figure we should use.
 
-2. BUSINESS DECISIONS
+DECISION 1 - WHAT TO FIX FIRST
 
-Decision 1 - Improve stock availability and billing service
+Customer reviews show that stock problems and billing queues are the
+top complaints, with 6 stock complaints and 6 billing
+complaints. We should reorder fast-moving medicines earlier and
+consider opening a second billing counter during busy evening hours.
 
-Customer reviews show 6 stock-related complaints and
-6 billing-related complaints.
-The pharmacy should prioritize checking stock availability
-and reducing waiting time at the billing counter.
+DECISION 2 - HOW TO STOCK FOR THE SEASON
 
-Decision 2 - Plan seasonal stock carefully
+Cold and Cough products account for 50% of bills from October to
+January, compared with 30% during the other months. We should increase
+Cold and Cough stock before October. Weekends account for
+0% of bills, so we should also prepare sufficient
+stock and staff for weekends.
 
-Cold and Cough medicines account for approximately 50 percent
-of bills during October to January, compared with 30 percent
-during the other months.
-The weekend share of bills is approximately 33 percent.
-The busiest months are November, October, July.
-The weakest-selling medicine is Antiseptic Cream.
-The pharmacy should prepare seasonal stock in advance and
-review the inventory of slow-moving medicines.
+The three busiest months are November, October, July. The medicine with the lowest
+revenue is Antiseptic Cream, earning only Rs 2,420. We should keep
+less stock of this medicine and monitor its demand.
 
-Decision 3 - Grow CarePlus Card membership
+DECISION 3 - HOW TO GROW THE CAREPLUS CARD
 
-Members make approximately 5.7 purchases per year,
-compared with 2.7 purchases by non-members.
-The pharmacy should encourage more customers to join the
-CarePlus Card programme through suitable membership benefits.
+CarePlus Card members make an average of 5.7 purchases per year,
+compared with 2.7 purchases by non-members. We should encourage more
+customers to join the CarePlus Card by offering it at the billing
+counter and explaining its benefits.
 
-3. MODEL RELIABILITY
+HOW MUCH SHOULD WE TRUST THE MODELS?
 
-The bill amount estimator has a typical error of approximately
-Rs 77, and the cash or digital payment classifier is about
-75 percent accurate. These model results are useful hints,
-not guaranteed facts, and should not be treated as certain
-predictions for every customer or transaction.
+The bill amount estimator has a typical error of about Rs 77, while
+the cash-or-digital payment model is 75% accurate. These models are
+useful hints, not facts, because they were trained on only 400
+synthetic bills.
 
-Prepared using verified cleaned pharmacy data.
+CONCLUSION
+
+We should prioritize stock availability and billing speed, prepare
+for seasonal and weekend demand, and grow CarePlus Card membership.
+These decisions are supported by the cleaned data and verified
+analysis.

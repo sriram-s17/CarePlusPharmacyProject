@@ -797,8 +797,11 @@ print(results.to_string(index=False))
 import re # regular expression (regex)
 
 def mask_text(text):
+    # pattern, replace, source text
+    # r - raw string - removing escape character
+    # \d - decimal number 0 - 9
+    # {10} - repetiton
     return re.sub(r'\b\d{10}\b', 'XXXXXXXXXX', str(text)) # substitution
-
 
 #%%
 # TODO 36 - Build prompt
@@ -816,7 +819,7 @@ def build_prompt(role, task, context, data, output_format, limits):
 #%%
 # TODO 37 - API switch and ask_llm function
 
-USE_API = False
+USE_API = True
 
 def ask_llm(prompt, pasted_answer=""):
     if USE_API:
@@ -833,7 +836,6 @@ def ask_llm(prompt, pasted_answer=""):
         )
         return response.output_text
 
-
     else:
         print("\nCopy this prompt into a chatbot:\n")
         print(prompt)
@@ -842,41 +844,60 @@ def ask_llm(prompt, pasted_answer=""):
 
 
 # TODO 38 - What do customers complain about?
+# returns as series
 safe_reviews = reviews["review_text"].apply(mask_text)
+# " ".join([list])
+
 reviews_block = "\n".join(safe_reviews)
 
 prompt_complaints = build_prompt(
-    role="Data analyst for CarePlus Pharmacy",
-    task="Count customer complaints by theme across all reviews.",
+    role="You are a Data analyst for CarePlus Pharmacy",
     context="CarePlus Pharmacy customer feedback from 2025.",
+    task="Count customer complaints by theme across all reviews.",
     data=reviews_block,
     output_format="One line per theme: stock, billing, delivery, price (with exact counts).",
     limits="Use ONLY the provided reviews. Do not invent or estimate numbers.",
 )
 
 # Paste the chatbot's response inside the triple quotes below after running once
-complaints_reply = """stock: 6  
-billing: 6  
-delivery: 5  
-price: 3"""
+pasted_answer = """stock 6  
+billing 6  
+delivery 5  
+price 3"""
 
-ai_response = ask_llm(prompt_complaints, complaints_reply)
+ai_complaint_response = ask_llm(prompt_complaints, pasted_answer)
 
 print("\nAI Complaint Analysis:")
-print(ai_response)
+print(ai_complaint_response)
 
 # Lazy one-line prompt for comparison
 lazy_prompt = f"Summarize these reviews:\n{reviews_block}"
 
-lazy_reply = ask_llm(lazy_prompt)
+pasted_answer = """**Overall Themes from the Reviews**
+
+| Issue | Frequency | Key Points |
+|-------|-----------|------------|
+| **Delivery & Home Service** | 5 mentions | Delivery was promised but never arrived; no home‑delivery option, causing difficulty for elderly customers. |
+| **Stock Availability** | 7 mentions | Vitamins and specific medicines (e.g., cough syrup) are repeatedly out of stock or short‑supply. |
+| **Checkout Experience** | 5 mentions | Long queues at the billing counter, especially in the evenings; some customers waited 25 minutes for their bill. |
+| **Pricing** | 4 mentions | Prices for vitamins and certain items are considered high or higher than nearby shops. |
+| **Discounts & Loyalty** | 4 mentions | Positive comments about discounts via the CarePlus card. |
+| **Store Environment & Staff** | 7 mentions | Clean, well‑organized shelves; staff consistently described as friendly, polite, quick, and helpful. |
+| **Communication** | 4 mentions | Calls were requested for follow‑up; a pharmacist explained things clearly. |
+
+**Bottom Line:**  
+Customers appreciate the store’s clean layout and courteous staff, and they value the CarePlus discount program. However, they frequently experience delivery failures, stock shortages (particularly vitamins), high prices for some items, and long checkout lines—all of which negatively impact overall satisfaction. Improving delivery reliability, restocking key products, and streamlining the billing process would address the most common complaints."""
+
+ai_lazy_reply = ask_llm(lazy_prompt, pasted_answer)
 
 print("\nLazy Prompt:")
-print(lazy_reply)
+print(ai_lazy_reply)
 
 
 # TODO 39 - Check AI against the data
-
 review_text_lower = reviews["review_text"].fillna("").str.lower()
+
+# (bad reviews count / total reviews count) * 100
 
 unhappy = round((reviews["rating"] <= 2).mean() * 100)
 
@@ -903,9 +924,10 @@ verified_results = {
 }
 
 print("\nAI Answer:")
-print(ai_response)
+print(ai_complaint_response)
 
 print("\nVerified Pandas Results:")
+# items() - key, value
 for theme, count in verified_results.items():
     print(f"{theme}: {count}")
 
@@ -913,9 +935,9 @@ for theme, count in verified_results.items():
 # TODO 40 - One SMS for each customer group
 
 pasted_sms = {
-    "Occasional": "CarePlus Pharmacy: Stay healthy! Enjoy 10% off on all vitamins this week and free home delivery on orders above Rs 500. Visit us soon!",
-    "Steady": "CarePlus Pharmacy: Thank you for shopping with us! Get 10% off on vitamins plus free home delivery on orders above Rs 500 on your next visit.",
-    "Regulars": "CarePlus Pharmacy: As a valued regular, enjoy 10% off on vitamins and free home delivery above Rs 500. Thank you for trusting us!",
+    "Occasional": "10% off on all vitamins & free delivery on orders > Rs 500. Shop at CarePlus!",
+    "Steady": "Get 10% off all vitamins + free home delivery on orders over Rs 500. Shop now at CarePlus Pharmacy!",
+    "Regulars": "Get 10% off on vitamins & free home delivery on orders above Rs 500. Thank you!",
 }
 
 sms = {}
@@ -930,7 +952,7 @@ for seg_name, row in segments.iterrows():
         limits="Maximum 160 characters. Only offer 10% off on vitamins and free home delivery above Rs 500. No phone numbers, no medical advice, and no other promises.",
     )
 
-    msg = ask_llm(prompt_sms, pasted_sms.get(seg_name, ""))
+    msg = ask_llm(prompt_sms, pasted_sms[seg_name])
     sms[seg_name] = msg
 
     length_status = "OK" if len(msg) <= 160 else f"TOO LONG ({len(msg)} chars)"
@@ -941,7 +963,7 @@ for seg_name, row in segments.iterrows():
 
 worst = reviews[
     reviews["review_text"].str.contains(
-        "out of stock", case=False, na=False
+        "out of stock", case=False, na=False # if there is Nan, it returns false
     )
 ].iloc[0]
 
@@ -966,29 +988,32 @@ pasted_reply = (
     "We warmly invite you to visit CarePlus Pharmacy again soon so we can serve you better."
 )
 
-reply = ask_llm(prompt_reply, pasted_reply)
+ai_reply = ask_llm(prompt_reply, pasted_reply)
 
 print("\nCustomer Complaint:")
 print(safe_worst)
 
 print("\nCustomer Service Reply:")
-print(reply)
+print(ai_reply)
 
+# TODO 42 - The owner's memo
 
-# TODO 42 - The Owner's Memo
+# store the medicine name with the lowest revenue
+# select minimum revenue value and return its index (medicine name)
+quiet_medicine = medicine_revenue.idxmin()
 
-quiet_medicine = (
-    medicine_revenue.idxmin()
-)
-
+# Find the 3 busiest months based on number of bills
+# [1, 12, 11]
 months = (
     full.groupby("month")["bill_id"]
-    .nunique()
+    .count()
     .sort_values(ascending=False)
     .head(3)
-    .index.tolist()
+    .index
+    .tolist()
 )
 
+# Convert month numbers into month names
 month_names = {
     1: "January", 2: "February", 3: "March",
     4: "April", 5: "May", 6: "June",
@@ -996,68 +1021,68 @@ month_names = {
     10: "October", 11: "November", 12: "December"
 }
 
-busiest_months = ", ".join(month_names[m] for m in months)
+# "Januray, December, November"
+months = ", ".join(month_names[month] for month in months)
 
-raw_total = bills["amount"].sum()
-
+# Build the owner's memo
 memo = f"""
-CAREPLUS PHARMACY - OWNER'S BUSINESS MEMO
+CAREPLUS PHARMACY - OWNER'S MEMO
 
-1. TRUSTWORTHY REVENUE
+REVENUE WE CAN TRUST
 
-The verified revenue is Rs {pandas_total:,.0f} from 400 bills.
-The original notebook figure was Rs {raw_total:,.0f}.
-The difference is due to duplicate bill records and data errors.
-The cleaned revenue should be used for business decisions.
+The cleaned data shows a trusted revenue of Rs {pandas_total:,.0f}
+from {len(bills_clean)} bills. The original notebook showed Rs {raw_total:,.0f}.
+The difference is due to duplicate bills in the original data.
 
-2. BUSINESS DECISIONS
 
-Decision 1 - Improve stock availability and billing service
+DECISION 1 - WHAT TO FIX FIRST
 
-Customer reviews show {stock} stock-related complaints and
-{billing} billing-related complaints.
-The pharmacy should prioritize checking stock availability
-and reducing waiting time at the billing counter.
+Customer reviews show that stock problems and billing queues are the
+top complaints, with {stock} stock complaints and {billing} billing
+complaints. We should reorder fast-moving medicines earlier and
+consider opening a second billing counter during busy evening hours.
 
-Decision 2 - Plan seasonal stock carefully
+DECISION 2 - HOW TO STOCK FOR THE SEASON
 
-Cold and Cough medicines account for approximately 50 percent
-of bills during October to January, compared with 30 percent
-during the other months.
-The weekend share of bills is approximately 33 percent.
-The busiest months are {busiest_months}.
-The weakest-selling medicine is {quiet_medicine}.
-The pharmacy should prepare seasonal stock in advance and
-review the inventory of slow-moving medicines.
+Cold and Cough products account for {cold_season:.0f}% of bills from October to
+January, compared with {cold_rest:.0f}% during the other months. We should increase
+Cold and Cough stock before October. Weekends account for
+{weekend_share:.0f}% of bills, so we should also prepare sufficient
+stock and staff for weekends.
 
-Decision 3 - Grow CarePlus Card membership
+The three busiest months are {months}. The medicine with the lowest
+revenue is {quiet_medicine}, earning only Rs {medicine_revenue[quiet_medicine]}. We should keep
+less stock of this medicine and monitor its demand.
 
-Members make approximately 5.7 purchases per year,
-compared with 2.7 purchases by non-members.
-The pharmacy should encourage more customers to join the
-CarePlus Card programme through suitable membership benefits.
+DECISION 3 - HOW TO GROW THE CAREPLUS CARD
 
-3. MODEL RELIABILITY
+CarePlus Card members make an average of 5.7 purchases per year,
+compared with 2.7 purchases by non-members. We should encourage more
+customers to join the CarePlus Card by offering it at the billing
+counter and explaining its benefits.
 
-The bill amount estimator has a typical error of approximately
-Rs 77, and the cash or digital payment classifier is about
-75 percent accurate. These model results are useful hints,
-not guaranteed facts, and should not be treated as certain
-predictions for every customer or transaction.
+HOW MUCH SHOULD WE TRUST THE MODELS?
 
-Prepared using verified cleaned pharmacy data.
+The bill amount estimator has a typical error of about Rs 77, while
+the cash-or-digital payment model is 75% accurate. These models are
+useful hints, not facts, because they were trained on only 400
+synthetic bills.
+
+CONCLUSION
+
+We should prioritize stock availability and billing speed, prepare
+for seasonal and weekend demand, and grow CarePlus Card membership.
+These decisions are supported by the cleaned data and verified
+analysis.
 """
 
+# Save the memo in the output folder
 os.makedirs("output", exist_ok=True)
 
-memo_path = os.path.join("output", "owner_memo.txt")
-
-with open(memo_path, "w", encoding="utf-8") as file:
+with open("output/owner_memo.txt", "w") as file:
     file.write(memo)
 
-print("\nOwner's memo saved successfully.")
-print(memo)
-
+print("Owner's memo saved successfully.")
 
 # TODO 43 - Final check
 
