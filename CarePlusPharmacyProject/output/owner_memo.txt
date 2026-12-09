@@ -6,8 +6,7 @@ REVENUE WE CAN TRUST
 The cleaned data shows a trusted revenue of Rs 83,825
 from 400 bills. The original notebook showed Rs 85,345.
 The difference is due to duplicate bills in the original data.
-Python, SQL and pandas agree on the cleaned revenue, so Rs 83,825
-is the figure we should use.
+
 
 DECISION 1 - WHAT TO FIX FIRST
 
@@ -18,14 +17,14 @@ consider opening a second billing counter during busy evening hours.
 
 DECISION 2 - HOW TO STOCK FOR THE SEASON
 
-Cold and Cough products account for 50% of bills from October to
-January, compared with 30% during the other months. We should increase
+Cold and Cough products account for 1% of bills from October to
+January, compared with 0% during the other months. We should increase
 Cold and Cough stock before October. Weekends account for
 0% of bills, so we should also prepare sufficient
 stock and staff for weekends.
 
 The three busiest months are November, October, July. The medicine with the lowest
-revenue is Antiseptic Cream, earning only Rs 2,420. We should keep
+revenue is Antiseptic Cream, earning only Rs 2420. We should keep
 less stock of this medicine and monitor its demand.
 
 DECISION 3 - HOW TO GROW THE CAREPLUS CARD

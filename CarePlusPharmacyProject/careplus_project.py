@@ -837,7 +837,7 @@ def ask_llm(prompt, pasted_answer=""):
         from openai import OpenAI
         client = OpenAI(
             api_key=os.environ.get("GROQ_API_KEY"),
-            base_url="https://api.groq.com/openai/v1",
+            base_url="https://api.groq.com/openai/v1/",
         )
 
         response = client.responses.create(
