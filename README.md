@@ -100,14 +100,3 @@ Phone numbers and personal details in customer reviews are masked before anythin
 ## Team
  
 Built by a team of 7 members during the Data Analytics and AI Foundation Program at Sri Sri Rural Talent Innovation Centre (SSRTIC), Papanasam, Dec 2026.
-
-My role: Team Lead
-- Led the team and assigned tasks.
-- Helped teammates who got stuck.
-- Explained the project goals and walked everyone through the code.
- 
-## Author
- 
-**Sriram Selvamani**
-[LinkedIn](https://www.linkedin.com/in/sriram-selvamani/) | [GitHub](https://github.com/sriram-s17) | [Portfolio](https://sriram-selvamani.vercel.app/)
- 
